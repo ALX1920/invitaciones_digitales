@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emma · Baby shower · Muestra Básico</title>
+<!-- Pide a Google y otros buscadores que no muestren esta invitación -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a30f50'/%3E%3Cpath d='M6 10h20v13H6zM6 10l10 8 10-8' fill='none' stroke='%23ffb937' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- Lo que se ve al mandar el enlace por WhatsApp: cámbialo para cada cliente -->
+<meta name="description" content="Acompáñanos a celebrar el baby shower. Sábado, 24 de julio de 2027. Abre la invitación.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Baby shower de Emma">
+<meta property="og:description" content="Sábado, 24 de julio de 2027. Abre la invitación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Pinyon+Script&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../comun/base.css">
+<style>
+/* ===================== DISEÑO BÁSICO: tipográfico, papel y tinta ===================== */
+:root{
+  --letra:'Jost',system-ui,sans-serif;
+  --letra-titulos:'Italiana',Georgia,serif;--peso-titulos:400;--tam-titulos:2.3rem;
+  --letra-nombres:'Italiana',Georgia,serif;--tam-nombre:5.6rem;--tam-y:3.6rem;
+  --letra-numeros:'Italiana',Georgia,serif;--peso-numeros:400;
+  --radio:0;--radio-btn:0;
+  --foco:var(--texto);--trazo:var(--texto);
+  --hoja:var(--texto);
+}
+body{background:var(--fondo);color:var(--texto)}
+.inv{background:var(--tarjeta)}
+.hero{min-height:min(100vh,860px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:84px 28px 56px;text-align:center}
+.hero .adorno{width:210px;margin-bottom:26px}
+.hero .pre{font-size:1.1rem}
+.nombres{line-height:1;margin:14px 0 34px}
+.nombres .y{font-family:'Pinyon Script',cursive;line-height:.9;margin-block:2px 8px}
+/* Fecha en tres columnas, como en las invitaciones impresas */
+.fecha{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;width:100%;max-width:310px;font-size:1.02rem}
+.fecha span{border-block:1px solid var(--texto);padding:9px 0}
+.fecha b{font-family:'Italiana',serif;font-weight:400;font-size:3.5rem;line-height:1}
+.fecha small{grid-column:1/-1;font-size:1.02rem}
+.franja{background:var(--texto);color:var(--tarjeta);transition:background .4s}
+.reloj{gap:0}
+.reloj div{max-width:none}
+.reloj div+div{border-left:1px solid color-mix(in srgb,var(--tarjeta) 35%,transparent)}
+.reloj b{font-size:2.7rem}
+.dato{padding:0;margin-bottom:34px}
+.dato .icono{margin-bottom:8px}
+.btn{background:var(--texto);color:var(--tarjeta)}
+.btn.linea{background:none;color:inherit;border:1px solid currentColor}
+.suave{background:var(--suave);transition:background .4s}
+/* Un nombre grande y debajo "Baby shower" */
+.nombres .y{font-size:3rem;padding-top:.25em}
+</style>
+</head>
+<body>
+<div class="inv">
+  <header class="hero">
+    <div data-adorno="carriola"></div>
+    <p class="pre">Acompáñanos a celebrar</p>
+    <h1 class="nombres"><span data-novio1></span><span class="y">Baby shower</span></h1>
+    <div class="fecha"><span data-dia-semana></span><b data-dia></b><span data-mes></span><small data-anio></small></div>
+  </header>
+
+  <section class="sec franja">
+    <h2>Faltan</h2>
+    <p class="sub">para celebrar juntos</p>
+    <div class="reloj" data-reloj></div>
+  </section>
+
+  <section class="sec">
+    <h2>El evento</h2>
+    <p class="sub">Te esperamos para celebrar</p>
+    <div class="dato"><i data-icono="globo"></i><h3>Bienvenida</h3><p class="hora" data-ceremonia-hora></p><p data-ceremonia-lugar></p></div>
+    <div class="dato"><i data-icono="regalo"></i><h3>Juegos y merienda</h3><p class="hora" data-recepcion-hora></p><p data-recepcion-lugar></p></div>
+    <a class="btn" data-mapa target="_blank" rel="noopener"><i data-icono="mapa"></i>Ver ubicación</a>
+    <p class="enlaces">Agregar al calendario: <a data-cal-google>Google</a> · <a data-cal-ics>iPhone</a></p>
+  </section>
+
+  <section class="sec suave">
+    <h2>Comparte</h2>
+    <p class="sub">Escanea el código para abrir esta invitación</p>
+    <div class="qr" data-qr-pagina></div>
+    <button class="btn linea" type="button" data-compartir><i data-icono="compartir"></i>Compartir</button>
+  </section>
+
+  <div class="creditos">Invitación por <a href="https://alejandromtz.dev">alejandromtz.dev</a></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN: cambia estos datos para cada cliente
+   ========================================================= */
+const CONFIG = {
+  // true = muestra con precio y selector de colores. En la invitación de un cliente va false.
+  muestra: true,
+  paquete: "Básico",
+  notaColores: "En tu invitación eliges los colores que quieras.",
+
+  evento: "baby",
+  // El nombre del bebé o de la mamá
+  novios: ["Emma"],
+  fecha: "2027-07-24T16:00:00-06:00",
+  duracionHoras: 4,
+  ceremonia: { hora: "4:00 p.m.", lugar: "Casa de la familia López, León, Gto." },
+  recepcion: { hora: "5:00 p.m.", lugar: "Casa de la familia López, León, Gto." },
+  mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("León, Guanajuato"),
+  // Color con el que se entrega: 0 es el primero de la lista de abajo
+  paleta: 0
+};
+const PALETAS = [
+  { nombre: "Menta", muestra: ["#1f6b5c", "#e5f3ee"], vars: { fondo: "#d9e9e4", tarjeta: "#fafdfc", texto: "#1f6b5c", suave: "#e5f3ee" } },
+  { nombre: "Lavanda", muestra: ["#5d4a8a", "#eee9f7"], vars: { fondo: "#e3deee", tarjeta: "#fcfbff", texto: "#5d4a8a", suave: "#eee9f7" } },
+  { nombre: "Cielo", muestra: ["#2a5f8c", "#e6f0f8"], vars: { fondo: "#dae6f0", tarjeta: "#fafcff", texto: "#2a5f8c", suave: "#e6f0f8" } },
+  { nombre: "Rosa", muestra: ["#a8416b", "#fbeaf0"], vars: { fondo: "#f4dfe7", tarjeta: "#fffafc", texto: "#a8416b", suave: "#fbeaf0" } },
+  { nombre: "Miel", muestra: ["#80560f", "#f9f0dd"], vars: { fondo: "#f0e6d2", tarjeta: "#fffdf7", texto: "#80560f", suave: "#f9f0dd" } }
+];
+</script>
+<script src="../../comun/negocio.js"></script>
+<script src="../../comun/qrcode.js"></script>
+<script src="../../comun/adornos.js"></script>
+<script src="../../comun/invitacion.js"></script>
+</body>
+</html>
