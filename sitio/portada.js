@@ -65,7 +65,7 @@
     }
   };
   const marco = $("[data-vista]"), n1 = $("#n1"), n2 = $("#n2"), fecha = $("#fecha");
-  const estado = { evento: "boda", paquete: "Medio", color: 0, paletas: [] };
+  const estado = { evento: "boda", paquete: "Medio", color: 0, paletas: [], deco: 0, decoraciones: [] };
 
   const whatsapp = texto => `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(texto)}`;
   const evento = () => EVENTOS[estado.evento];
@@ -75,7 +75,7 @@
   const muestra = extra => `muestras/${evento().carpeta}${CARPETAS[estado.paquete]}/index.html?${new URLSearchParams(extra)}`;
   const datos = () => {
     const [a, b] = escritos();
-    return { n1: a, ...(b !== undefined && { n2: b }), fecha: fecha.value || evento().fecha, color: estado.color };
+    return { n1: a, ...(b !== undefined && { n2: b }), fecha: fecha.value || evento().fecha, color: estado.color, deco: estado.deco };
   };
 
   $$("[data-precio]").forEach(el => { el.textContent = NEGOCIO.precios[el.dataset.precio]; });
@@ -97,12 +97,18 @@
   }
   function actualizar() {
     marco.contentWindow?.postMessage({ tipo: "personalizar", ...datos() }, "*");
-    const color = estado.paletas[estado.color]?.nombre;
+    // estado.color es el lugar en la lista o, en Premium, un tono propio como "#7a1a4c"
+    const propio = typeof estado.color === "string";
+    const color = propio ? `a mi gusto (${estado.color})` : estado.paletas[estado.color]?.nombre;
+    const deco = estado.decoraciones[estado.deco];
     $$("[data-tonos] button").forEach((b, i) => b.setAttribute("aria-pressed", i === estado.color));
-    $("[data-color]").textContent = color ?? "";
+    $("[data-color]").textContent = propio ? "a su gusto" : color ?? "";
+    $(".tono-libre")?.classList.toggle("elegido", propio);
+    $$("[data-decos] button").forEach((b, i) => b.setAttribute("aria-pressed", i === estado.deco));
+    $("[data-deco]").textContent = deco ?? "";
 
     const { paquete } = estado, precio = NEGOCIO.precios[paquete];
-    let texto = `Hola, me interesa el paquete ${paquete} (${precio}) de invitaciones digitales${evento().pedido}${color ? `, en color ${color}` : ""}.`;
+    let texto = `Hola, me interesa el paquete ${paquete} (${precio}) de invitaciones digitales${evento().pedido}${color ? `, en color ${color}` : ""}${deco ? ` y decoración ${deco}` : ""}.`;
     const quienes = escritos().filter(Boolean).join(" y ");
     if (quienes) texto += ` Es para ${quienes}.`;
     if (fecha.value) texto += ` ${evento().dia} es el ${new Date(fecha.value + "T12:00").toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" })}.`;
@@ -114,18 +120,34 @@
   }
   addEventListener("message", e => {
     if (e.source !== marco.contentWindow || e.data?.tipo !== "lista") return;
-    estado.paletas = e.data.paletas;
+    Object.assign(estado, { paletas: e.data.paletas, decoraciones: e.data.decoraciones ?? [] });
     $("[data-tonos]").replaceChildren(...estado.paletas.map((p, i) => {
       const b = Object.assign(document.createElement("button"), { type: "button", title: p.nombre, ariaLabel: p.nombre });
       b.style.background = `linear-gradient(135deg,${p.muestra[0]} 50%,${p.muestra[1]} 50%)`;
       b.addEventListener("click", () => { estado.color = i; actualizar(); });
       return b;
     }));
+    // Premium: el último círculo abre la paleta del teléfono o la computadora
+    if (e.data.colorLibre) {
+      const tono = Object.assign(document.createElement("input"), { type: "color", value: estado.paletas[0].muestra[0], ariaLabel: "Elegir su propio tono" });
+      const elegir = () => { estado.color = tono.value; actualizar(); };
+      ["input", "click"].forEach(cuando => tono.addEventListener(cuando, elegir));
+      const circulo = Object.assign(document.createElement("label"), { className: "tono-libre", title: "A su gusto" });
+      circulo.append(tono);
+      $("[data-tonos]").append(circulo);
+    }
+    $("[data-solo-libre]").hidden = !e.data.colorLibre;
+    $("[data-caja-decos]").hidden = !estado.decoraciones.length;
+    $("[data-decos]").replaceChildren(...estado.decoraciones.map((nombre, i) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", textContent: nombre });
+      b.addEventListener("click", () => { estado.deco = i; actualizar(); });
+      return b;
+    }));
     actualizar();
     marco.classList.remove("cargando");
   });
   function elegirPaquete(paquete) {
-    Object.assign(estado, { paquete, color: 0, paletas: [] });
+    Object.assign(estado, { paquete, color: 0, paletas: [], deco: 0, decoraciones: [] });
     $(`[name=paquete][value="${paquete}"]`).checked = true;
     actualizar();
     cargarMuestra();
@@ -163,7 +185,8 @@
     ["Cuenta regresiva", true, true, true],
     ["Lugares, horarios y mapa", true, true, true],
     ["Botón para agregar al calendario", true, true, true],
-    ["Colores", "a elegir", "a elegir", "diseño completo a su gusto"],
+    ["Colores", "a elegir", "a elegir", "cualquier tono, diseño a su gusto"],
+    ["Decoraciones", "una", "4 a elegir", "6 a elegir"],
     ["Código QR", "para compartir", "para compartir", "en cada pase"],
     ["Galería de fotos", false, true, true],
     ["Itinerario", false, true, true],
@@ -198,7 +221,7 @@
     $("[data-boleto-nombre]").textContent = quien;
     $("[data-boleto-pases]").textContent = textoPases;
     crearQR($("[data-boleto-qr]"), `PASE | ${novios} | ${quien} | ${textoPases}`, "#020617", "Código QR de ejemplo");
-    const { color, ...resto } = datos();
+    const { color, deco, ...resto } = datos();
     $("[data-abrir-pase]").href = `muestras/${evento().carpeta}premium/index.html?${new URLSearchParams({ ...resto, inv: quien, pases: n })}`;
   }
   [invitado, lugares].forEach(c => c.addEventListener("input", pintarBoleto));
