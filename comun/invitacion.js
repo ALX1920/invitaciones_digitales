@@ -65,7 +65,7 @@
       pintar(".hero .arriba", d.arriba); pintar(".hero .abajo", d.abajo); pintar(".ramo", d.ramo);
       $$(".hero .abajo svg").forEach(s => { s.style.transform = d.recto ? "none" : "rotate(180deg)"; });
     }
-    $$(".paleta .decos button").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    $$(".paleta .adornar button").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
     actualizarPedido();
   }
 
@@ -236,23 +236,9 @@
     pintarQRPase = () => $$("[data-qr-pase]").forEach(el => crearQR(el, `PASE | ${titulo()} | ${invitado} | ${textoPases}`, "#1a1a1a", "Código QR del pase"));
   }
 
-  /* ---- Música (sin mp3 suena una cajita musical de demostración) ---- */
-  let audio = null, ctx = null, timer = 0, sonando = false, compas = 0;
-  const acordes = [[261.6, 329.6, 392.0, 523.3], [196.0, 246.9, 293.7, 392.0], [220.0, 261.6, 329.6, 440.0], [174.6, 220.0, 261.6, 349.2]];
-  function nota(frecuencia, t) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine"; o.frequency.value = frecuencia;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.12, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.7);
-  }
-  function tocarCompas() {
-    const t = ctx.currentTime + 0.05, a = acordes[compas++ % acordes.length];
-    [0, 1, 2, 3, 2, 1].forEach((n, k) => nota(a[n] * 2, t + k * 0.33));
-    nota(a[0] / 2, t);
-    timer = setTimeout(tocarCompas, 2000);
-  }
+  /* ---- Música: el mp3 de CONFIG.musica o una melodía de musica.js ---- */
+  const SONIDOS = typeof MUSICA === "undefined" ? [] : MUSICA.lista(CLAVE);
+  let audio = null, ctx = null, callar = null, sonando = false, sonidoActual = SONIDOS[CONFIG.sonido] ? CONFIG.sonido : 0;
   function marcarMusica(si) {
     sonando = si;
     $$("[data-musica]").forEach(b => { b.classList.toggle("sonando", si); b.setAttribute("aria-pressed", si); });
@@ -265,10 +251,26 @@
       audio.play().catch(() => marcarMusica(false));
     } else {
       ctx ??= new (window.AudioContext || window.webkitAudioContext)();
-      ctx.resume(); tocarCompas();
+      ctx.resume();
+      callar = MUSICA.tocar(ctx, SONIDOS[sonidoActual].clave);
     }
   }
-  function pararMusica() { audio?.pause(); clearTimeout(timer); marcarMusica(false); }
+  function pararMusica() { audio?.pause(); callar?.(); callar = null; marcarMusica(false); }
+  function elegirSonido(i) {
+    if (!SONIDOS[i] || i === sonidoActual) return;
+    const seguia = sonando;
+    if (seguia) pararMusica();
+    sonidoActual = i;
+    if (seguia) iniciarMusica();
+    $$(".paleta .sonidos button").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    actualizarPedido();
+  }
+  // Tocar una melodía la pone a sonar; tocarla otra vez la calla
+  function probarSonido(i) {
+    if (sonando && i === sonidoActual) return pararMusica();
+    elegirSonido(i);
+    iniciarMusica();
+  }
   $$("[data-musica]").forEach(b => { b.innerHTML = icono("musica"); b.addEventListener("click", () => sonando ? pararMusica() : iniciarMusica()); });
   // Se calla al cambiar de app (por ejemplo, al irse a WhatsApp) y vuelve al regresar
   let seguir = false;
@@ -341,7 +343,7 @@
     actualizarPedido = () => {
       const propia = titulo() !== CONFIG.novios.join(" & ");
       pedir.href = enlaceWhatsApp(NEGOCIO.whatsapp,
-        `Hola, me interesa el paquete ${CONFIG.paquete} (${precio}) de invitaciones digitales${TIPO.pedido}, en color ${nombreColor()}${DECOS.length ? ` y decoración ${DECOS[decoActual].nombre}` : ""}.` +
+        `Hola, me interesa el paquete ${CONFIG.paquete} (${precio}) de invitaciones digitales${TIPO.pedido}, en color ${nombreColor()}${DECOS.length ? `, decoración ${DECOS[decoActual].nombre}` : ""}${SONIDOS.length ? ` y música ${SONIDOS[sonidoActual].nombre}` : ""}.` +
         (propia ? ` Es para ${titulo()}, el ${fechaLarga(cuando(), { day: "numeric", month: "long", year: "numeric" })}.` : ""));
     };
     const ops = crear("div", { className: "ops" }, ...PALETAS.map((p, i) => {
@@ -357,14 +359,18 @@
       tono.addEventListener("click", () => aplicarPaleta(tono.value));
       ops.append(crear("label", { className: "libre" }, tono, crear("i"), "A tu gusto"));
     }
-    const decos = DECOS.length && crear("div", { className: "decos" }, ...DECOS.map((d, i) => {
-      const b = crear("button", { type: "button", textContent: d.nombre, ariaPressed: String(i === 0) });
-      b.addEventListener("click", () => { aplicarDecoracion(i); alternar(false); $(".hero").scrollIntoView(); }); // el panel taparía el dibujo
+    const opciones = (clase, lista, actual, alElegir) => lista.length && crear("div", { className: "decos " + clase }, ...lista.map(({ nombre }, i) => {
+      const b = crear("button", { type: "button", textContent: nombre, ariaPressed: String(i === actual) });
+      b.addEventListener("click", () => alElegir(i));
       return b;
     }));
+    // Al elegir decoración se cierra el panel, que taparía el dibujo
+    const decos = opciones("adornar", DECOS, 0, i => { aplicarDecoracion(i); alternar(false); $(".hero").scrollIntoView(); });
+    const sonidos = opciones("sonidos", SONIDOS, sonidoActual, probarSonido);
     const panel = crear("div", { className: "paleta" }, crear("p", { textContent: "Elige los colores" }), ops,
-      decos && crear("p", { textContent: "Elige la decoración" }), decos, crear("small", { textContent: CONFIG.notaColores }));
-    const abrir = crear("button", { className: "paleta-btn", type: "button", ariaLabel: decos ? "Cambiar colores y decoración" : "Cambiar colores", ariaExpanded: "false" });
+      decos && crear("p", { textContent: "Elige la decoración" }), decos,
+      sonidos && crear("p", { textContent: "Elige la música" }), sonidos, crear("small", { textContent: CONFIG.notaColores }));
+    const abrir = crear("button", { className: "paleta-btn", type: "button", ariaLabel: decos ? "Cambiar colores, decoración y música" : "Cambiar colores", ariaExpanded: "false" });
     abrir.innerHTML = icono("colores");
     const alternar = si => { panel.classList.toggle("abierta", si); abrir.setAttribute("aria-expanded", si); };
     abrir.addEventListener("click", e => { e.stopPropagation(); alternar(!panel.classList.contains("abierta")); });
@@ -372,25 +378,27 @@
     document.addEventListener("keydown", e => { if (e.key === "Escape") alternar(false); });
     $(".inv").before(crear("div", { className: "banner" }, volver, pedir), abrir, panel);
 
-    /* La portada manda nombres, fecha, color y decoración; aquí se validan y se pintan */
-    const personalizar = ({ n1, n2, fecha, color, deco }) => {
+    /* La portada manda nombres, fecha, color, decoración y música; aquí se validan y se pintan */
+    const personalizar = ({ n1, n2, fecha, color, deco, sonido }) => {
       // Solo la boda lleva dos nombres; en los demás el segundo se ignora
       evento.novios = CONFIG.novios.map((demo, i) => limpiarNombre([n1, n2][i]) || demo);
       const hora = CONFIG.fecha.slice(10);
       evento.fecha = /^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "") && !isNaN(new Date(fecha + hora)) ? fecha + hora : CONFIG.fecha;
       pintarEvento();
       if (color != null && color !== "") aplicarPaleta(color);
+      if (sonido != null && sonido !== "") elegirSonido(Number(sonido));
       if (deco != null && deco !== "" && Number(deco) !== decoActual) {
         aplicarDecoracion(Number(deco));
         // En la portada se enseña de una vez: se abre el sobre y se sube al inicio
         if (VISTA) { $("[data-abrir]")?.click(); scrollTo({ top: 0, behavior: "instant" }); }
       }
     };
+    window.probarSonido = probarSonido; // la portada lo llama al tocar una melodía
     aplicarPaleta(0);
     personalizar(Object.fromEntries(params));
     if (VISTA && window.parent !== window) {
       addEventListener("message", e => { if (e.source === window.parent && e.data?.tipo === "personalizar") personalizar(e.data); });
-      window.parent.postMessage({ tipo: "lista", paletas: PALETAS.map(({ nombre, muestra }) => ({ nombre, muestra })), decoraciones: DECOS.map(d => d.nombre), colorLibre: COLOR_LIBRE }, "*");
+      window.parent.postMessage({ tipo: "lista", paletas: PALETAS.map(({ nombre, muestra }) => ({ nombre, muestra })), decoraciones: DECOS.map(d => d.nombre), sonidos: SONIDOS.map(s => s.nombre), colorLibre: COLOR_LIBRE }, "*");
     }
   } else {
     aplicarPaleta(CONFIG.paleta ?? 0);
