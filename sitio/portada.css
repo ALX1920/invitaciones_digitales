@@ -22,10 +22,11 @@ fieldset{border:0;min-width:0}
 
 /* ---- Hero ---- */
 .hero{background:var(--brillo),var(--fondo);position:relative;overflow:hidden}
-.picado{display:block;width:100%;height:clamp(96px,11vw,132px)}
-.picado use{transform-box:fill-box;transform-origin:50% 0;animation:mecer 4.5s ease-in-out infinite alternate}
-.picado g>g:nth-child(even) use{animation-duration:5.6s;animation-direction:alternate-reverse}
-@keyframes mecer{from{transform:rotate(-1.6deg) skewX(-1.5deg)}to{transform:rotate(1.6deg) skewX(1.5deg)}}
+/* Guirnalda de luces: la dibuja comun/decoraciones.js con las figuras de cada evento */
+.guirnalda{display:block;width:100%;height:clamp(96px,11vw,132px);--petalo1:#38bdf8;--petalo2:#e0f2fe;--petalo3:#c4b5fd;--centro:#fcd34d;--hoja:#94a3b8}
+.guirnalda .p1{fill:var(--petalo1)}.guirnalda .p2{fill:var(--petalo2)}.guirnalda .p3{fill:var(--petalo3)}.guirnalda .centro{fill:var(--centro)}.guirnalda .hoja{fill:var(--verde)}
+.cuelga{transform-box:fill-box;transform-origin:50% 0;animation:mecer 4.5s ease-in-out infinite alternate}
+@keyframes mecer{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .barra{max-width:1140px;margin:0 auto;padding:18px 24px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}
 .marca{font-family:'Gloock',serif;font-size:1.2rem;text-decoration:none}
 .barra div{display:flex;gap:22px}
@@ -71,6 +72,7 @@ h1{font-size:clamp(2.4rem,4.7vw,3.7rem);max-width:15ch}
 .decos legend span{font-weight:400}
 .decos div{display:flex;flex-wrap:wrap;gap:8px;max-width:510px}
 .decos button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--borde);background:var(--panel);font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.sonidos button::before{content:'♪';margin-right:7px;opacity:.75}
 .decos button:hover{border-color:var(--celeste)}
 .decos [aria-pressed=true]{background:var(--celeste);border-color:var(--celeste);color:var(--fondo)}
 .acciones{display:flex;flex-wrap:wrap;gap:12px}

@@ -224,8 +224,10 @@ const CONFIG = {
   mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("León, Guanajuato"),
   // A dónde llegan las confirmaciones (en la invitación de un cliente va SU número)
   whatsappConfirmaciones: "524776404850",
-  // Música: ruta a un mp3 (ej. "cancion.mp3"). Vacío = melodía de demostración.
+  // Música: ruta a un mp3 (ej. "cancion.mp3"). Vacío = la melodía de "sonido".
   musica: "",
+  // Melodía: 0 es la primera de su evento en comun/musica.js
+  sonido: 0,
   // Fotos: rutas a imágenes (ej. "fotos/1.jpg"). Vacío = ilustraciones de ejemplo.
   fotos: [],
   itinerario: [
@@ -261,6 +263,7 @@ const PALETAS = [
 <script src="../../comun/qrcode.js"></script>
 <script src="../../comun/adornos.js"></script>
 <script src="../../comun/decoraciones.js"></script>
+<script src="../../comun/musica.js"></script>
 <script src="../../comun/invitacion.js"></script>
 </body>
 </html>

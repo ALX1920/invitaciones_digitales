@@ -65,7 +65,7 @@
     }
   };
   const marco = $("[data-vista]"), n1 = $("#n1"), n2 = $("#n2"), fecha = $("#fecha");
-  const estado = { evento: "boda", paquete: "Medio", color: 0, paletas: [], deco: 0, decoraciones: [] };
+  const estado = { evento: "boda", paquete: "Medio", color: 0, paletas: [], deco: 0, decoraciones: [], sonido: 0, sonidos: [] };
 
   const whatsapp = texto => `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(texto)}`;
   const evento = () => EVENTOS[estado.evento];
@@ -75,18 +75,10 @@
   const muestra = extra => `muestras/${evento().carpeta}${CARPETAS[estado.paquete]}/index.html?${new URLSearchParams(extra)}`;
   const datos = () => {
     const [a, b] = escritos();
-    return { n1: a, ...(b !== undefined && { n2: b }), fecha: fecha.value || evento().fecha, color: estado.color, deco: estado.deco };
+    return { n1: a, ...(b !== undefined && { n2: b }), fecha: fecha.value || evento().fecha, color: estado.color, deco: estado.deco, sonido: estado.sonido };
   };
 
   $$("[data-precio]").forEach(el => { el.textContent = NEGOCIO.precios[el.dataset.precio]; });
-
-  /* ---- Papel picado ---- */
-  const colores = ["#38bdf8", "#c4b5fd", "#22c55e", "#a855f7", "#e0f2fe"];
-  // Cuatro tramos de cordel de 600 de ancho, con cinco hojas cada uno
-  $("[data-picado]").innerHTML = Array.from({ length: 20 }, (_, i) => {
-    const x = 5 + i * 120, t = ((x + 55) % 600) / 600, y = 1 + 2 * t * (1 - t) * 46;
-    return `<g transform="translate(${x} ${y.toFixed(1)})" style="color:${colores[i % colores.length]}"><use href="#hoja"/></g>`;
-  }).join("");
 
   /* ---- Vista previa ---- */
   function cargarMuestra() {
@@ -100,15 +92,17 @@
     // estado.color es el lugar en la lista o, en Premium, un tono propio como "#7a1a4c"
     const propio = typeof estado.color === "string";
     const color = propio ? `a mi gusto (${estado.color})` : estado.paletas[estado.color]?.nombre;
-    const deco = estado.decoraciones[estado.deco];
+    const deco = estado.decoraciones[estado.deco], sonido = estado.sonidos[estado.sonido];
     $$("[data-tonos] button").forEach((b, i) => b.setAttribute("aria-pressed", i === estado.color));
     $("[data-color]").textContent = propio ? "a su gusto" : color ?? "";
     $(".tono-libre")?.classList.toggle("elegido", propio);
     $$("[data-decos] button").forEach((b, i) => b.setAttribute("aria-pressed", i === estado.deco));
     $("[data-deco]").textContent = deco ?? "";
+    $$("[data-sonidos] button").forEach((b, i) => b.setAttribute("aria-pressed", i === estado.sonido));
+    $("[data-sonido]").textContent = sonido ?? "";
 
     const { paquete } = estado, precio = NEGOCIO.precios[paquete];
-    let texto = `Hola, me interesa el paquete ${paquete} (${precio}) de invitaciones digitales${evento().pedido}${color ? `, en color ${color}` : ""}${deco ? ` y decoración ${deco}` : ""}.`;
+    let texto = `Hola, me interesa el paquete ${paquete} (${precio}) de invitaciones digitales${evento().pedido}${color ? `, en color ${color}` : ""}${deco ? `, decoración ${deco}` : ""}${sonido ? ` y música ${sonido}` : ""}.`;
     const quienes = escritos().filter(Boolean).join(" y ");
     if (quienes) texto += ` Es para ${quienes}.`;
     if (fecha.value) texto += ` ${evento().dia} es el ${new Date(fecha.value + "T12:00").toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" })}.`;
@@ -120,7 +114,7 @@
   }
   addEventListener("message", e => {
     if (e.source !== marco.contentWindow || e.data?.tipo !== "lista") return;
-    Object.assign(estado, { paletas: e.data.paletas, decoraciones: e.data.decoraciones ?? [] });
+    Object.assign(estado, { paletas: e.data.paletas, decoraciones: e.data.decoraciones ?? [], sonidos: e.data.sonidos ?? [] });
     $("[data-tonos]").replaceChildren(...estado.paletas.map((p, i) => {
       const b = Object.assign(document.createElement("button"), { type: "button", title: p.nombre, ariaLabel: p.nombre });
       b.style.background = `linear-gradient(135deg,${p.muestra[0]} 50%,${p.muestra[1]} 50%)`;
@@ -137,17 +131,22 @@
       $("[data-tonos]").append(circulo);
     }
     $("[data-solo-libre]").hidden = !e.data.colorLibre;
-    $("[data-caja-decos]").hidden = !estado.decoraciones.length;
-    $("[data-decos]").replaceChildren(...estado.decoraciones.map((nombre, i) => {
-      const b = Object.assign(document.createElement("button"), { type: "button", textContent: nombre });
-      b.addEventListener("click", () => { estado.deco = i; actualizar(); });
-      return b;
-    }));
+    const opciones = (cual, lista, alElegir) => {
+      $(`[data-caja-${cual}]`).hidden = !lista.length;
+      $(`[data-${cual}]`).replaceChildren(...lista.map((nombre, i) => {
+        const b = Object.assign(document.createElement("button"), { type: "button", textContent: nombre });
+        b.addEventListener("click", () => { alElegir(i); actualizar(); });
+        return b;
+      }));
+    };
+    opciones("decos", estado.decoraciones, i => { estado.deco = i; });
+    // Se llama directo, sin mensaje: los navegadores solo dejan sonar algo dentro del toque de la persona
+    opciones("sonidos", estado.sonidos, i => { estado.sonido = i; marco.contentWindow.probarSonido(i); });
     actualizar();
     marco.classList.remove("cargando");
   });
   function elegirPaquete(paquete) {
-    Object.assign(estado, { paquete, color: 0, paletas: [], deco: 0, decoraciones: [] });
+    Object.assign(estado, { paquete, color: 0, paletas: [], deco: 0, decoraciones: [], sonido: 0, sonidos: [] });
     $(`[name=paquete][value="${paquete}"]`).checked = true;
     actualizar();
     cargarMuestra();
@@ -161,6 +160,7 @@
     $$("[data-solo-boda]").forEach(el => { el.hidden = demo.length < 2; });
     n1.placeholder = demo[0];
     $("[data-hablar]").href = whatsapp(`Hola, quiero información sobre las invitaciones digitales para ${hablar}.`);
+    $("[data-guirnalda]").innerHTML = DECORACIONES.guirnalda(cual);
     pintarComparativa();
     marcarRecomendado();
     elegirPaquete(estado.paquete);
@@ -191,7 +191,7 @@
     ["Galería de fotos", false, true, true],
     ["Itinerario", false, true, true],
     ["Código de vestimenta", false, true, true],
-    ["Su canción de fondo", false, true, true],
+    ["Música de fondo", false, "4 melodías o su canción", "4 melodías o su canción"],
     ["Confirmación por WhatsApp", false, true, true],
     ["Sobre que se abre", false, false, true],
     ["Pase con nombre por invitado", false, false, true],
@@ -221,7 +221,7 @@
     $("[data-boleto-nombre]").textContent = quien;
     $("[data-boleto-pases]").textContent = textoPases;
     crearQR($("[data-boleto-qr]"), `PASE | ${novios} | ${quien} | ${textoPases}`, "#020617", "Código QR de ejemplo");
-    const { color, deco, ...resto } = datos();
+    const { color, deco, sonido, ...resto } = datos();
     $("[data-abrir-pase]").href = `muestras/${evento().carpeta}premium/index.html?${new URLSearchParams({ ...resto, inv: quien, pases: n })}`;
   }
   [invitado, lugares].forEach(c => c.addEventListener("input", pintarBoleto));

@@ -44,11 +44,12 @@ Los textos se basan en la Ley Federal de Protección al Consumidor (artículos 7
 
 1. Copia la carpeta del evento y el paquete, por ejemplo `muestras/medio` (boda) o `muestras/xv-medio`, a `clientes/ana-y-marco` (si `clientes/` no existe, créala). Debe quedar directamente dentro de `clientes/` para que encuentre `comun/`.
 2. En su `index.html`, dentro de `CONFIG`:
-   - `muestra: false` quita el precio, el botón de pedir y el selector de colores y decoración.
+   - `muestra: false` quita el precio, el botón de pedir y el selector de colores, decoración y música.
    - Cambia nombres, fecha, lugares, mapa e itinerario.
    - `whatsappConfirmaciones` lleva el número **del cliente**: 52 y 10 dígitos, sin espacios.
    - `paleta` es el color elegido: 0 es el primero de `PALETAS`. En Premium, si pidió "a mi gusto (#1f8a8a)", escribe ese código entre comillas: `paleta: "#1f8a8a"`.
    - `decoracion` es la decoración elegida (Medio y Premium): 0 es la primera de su evento. La lista está abajo, en "Decoraciones".
+   - `sonido` es la melodía elegida: 0 es la primera de su evento. Si mandan su propia canción, va en `musica` y `sonido` no se usa.
    - Pon las fotos en `fotos/` y la canción en la misma carpeta, y escribe sus rutas en `fotos` y `musica`.
 3. Arriba, en `<head>`, cambia el título y las líneas `description` y `og:`. Es lo que se ve al mandar el enlace por WhatsApp.
 4. En la galería, cambia el texto que empieza con "Aquí van" (paquete Medio).
@@ -70,7 +71,8 @@ Los textos se basan en la Ley Federal de Protección al Consumidor (artículos 7
 | `decoracion` | Medio y Premium | Posición de la decoración, empezando en 0 |
 | `diasParaConfirmar` | Medio, Premium | Días antes del evento para la fecha límite de confirmación |
 | `whatsappConfirmaciones` | Medio, Premium | Número que recibe las confirmaciones |
-| `musica` | Medio, Premium | Ruta del mp3. Vacío: suena una melodía de demostración |
+| `musica` | Medio, Premium | Ruta del mp3 del cliente. Vacío: suena la melodía de `sonido` |
+| `sonido` | Medio, Premium | Posición de la melodía, empezando en 0 |
 | `fotos` | Medio, Premium | Lista de rutas. Vacía: salen ilustraciones. Con 6 fotos la cuadrícula queda completa |
 | `itinerario` | Medio, Premium | Lista de `["hora", "actividad"]` |
 | `regalos` | Premium | `icono` (`regalo`, `bolsa` o `sobre`), `nombre`, `detalle` y, si quieres un botón, `enlace` (Ver) o `copiar` (Copiar) |
@@ -111,9 +113,9 @@ Las invitaciones ya entregadas también usan esos archivos. Después de un cambi
 
 ## Cómo se conecta la portada
 
-El celular de la portada carga la muestra real en un `iframe` con `?vista=1`. La portada le manda nombres, fecha, color y decoración, y la muestra le responde con lo que tiene disponible. Por eso un color nuevo en `PALETAS` o una decoración nueva aparecen solos en la portada.
+El celular de la portada carga la muestra real en un `iframe` con `?vista=1`. La portada le manda nombres, fecha, color, decoración y música, y la muestra le responde con lo que tiene disponible. Por eso un color nuevo en `PALETAS` o una decoración nueva aparecen solos en la portada.
 
-Las muestras también aceptan esos datos en el enlace: `?n1=Ana&n2=Luis&fecha=2027-11-20&color=1&deco=2`. Fuera de las bodas solo se usa `n1`. Las invitaciones con `muestra: false` los ignoran.
+Las muestras también aceptan esos datos en el enlace: `?n1=Ana&n2=Luis&fecha=2027-11-20&color=1&deco=2&sonido=1`. Fuera de las bodas solo se usa `n1`. Las invitaciones con `muestra: false` los ignoran.
 
 ### Enlaces para redes
 
@@ -148,6 +150,24 @@ Están en `comun/decoraciones.js`. El número es el que va en `decoracion`:
 Si agregas o quitas alguna, actualiza también cuántas hay en la fila "Decoraciones" de `sitio/portada.js`. Agrega las nuevas al final de su lista: si cambias el orden, cambian las invitaciones ya entregadas.
 
 En Premium, un tono muy claro se oscurece solo para que las letras doradas se lean.
+
+## Melodías
+
+Están en `comun/musica.js`. Las toca el navegador, sin archivos de audio. El número es el que va en `sonido`:
+
+| Evento | Melodías (0 a 3) |
+| --- | --- |
+| Boda | Cajita musical, Canon de Pachelbel, Marcha nupcial, Vals Danubio azul |
+| XV años | Cajita musical, Vals Danubio azul, Canon de Pachelbel, Fiesta |
+| Cumpleaños | Cajita musical, Fiesta, Himno a la alegría, Minueto |
+| Bautizo | Cajita musical, Canon de Pachelbel, Canción de cuna, Minueto |
+| Baby shower | Cajita musical, Canción de cuna, Minueto, Fiesta |
+| Graduación | Cajita musical, Himno a la alegría, Canon de Pachelbel, Fiesta |
+| Posada | Cajita musical, Noche de paz, Cascabeles, Fiesta |
+
+Son obras de autores muertos hace más de 100 años (Pachelbel, Petzold, Beethoven, Gruber, Strauss, Wagner, Pierpont y Brahms) y dos propias: Cajita musical y Fiesta. Si agregas otra, revisa antes que no tenga derechos de autor y ponla al final de su lista.
+
+La guirnalda de luces de la portada está en `comun/decoraciones.js`, en `FIGURAS`: dos figuras por evento.
 
 ## La página publicada
 

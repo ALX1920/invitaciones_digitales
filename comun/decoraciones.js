@@ -169,5 +169,26 @@ const DECORACIONES = (() => {
     graduacion: [oro("Olivo", "olivo"), oro("Birrete", solo(birrete, "estrellas", 58), lucero), oro("Laurel", laurelOro, lucero), oro("Diploma", solo(diploma, "ramas", 56), destello), O.estrellas, O.copas],
     posada: [oro("Olivo", "olivo"), oro("Piñata", solo(pinataOro, "estrellas", 56), destello), oro("Nochebuenas", trio(() => nochebuena()), () => nochebuena(), 10), oro("Faroles", trio(farolOro, "", 54), destello), oro("Estrella", solo(belen, "estrellas", 56), destello), oro("Campanas", solo(campanas, "ramas", 56), campana)]
   };
-  return { Medio: medio, Premium: premium };
+
+  /* ---- Guirnalda de luces de la portada del sitio: las figuras cambian con el evento ---- */
+  const BLANCO = 'style="--petalo1:#fff;--petalo2:#e0f2fe;--petalo3:#7dd3fc"', ROJO = 'style="--petalo1:#f87171"';
+  const FIGURAS = {
+    boda: [corazon, anillos], xv: [corona, mariposa], cumple: [regalo, caramelo],
+    bautizo: [() => `<g ${BLANCO}>${paloma()}</g>`, lucero], baby: [() => osito(), luna],
+    graduacion: [birrete, lucero], posada: [() => pinata(), () => `<g ${ROJO}>${farol()}</g>`]
+  };
+  /* Cuatro tramos de 600 de ancho: focos y, entre ellos, figuras colgadas de un hilo */
+  const guirnalda = evento => {
+    const figuras = FIGURAS[evento] ?? FIGURAS.boda;
+    return Array.from({ length: 4 }, (_, tramo) => {
+      const x0 = tramo * 600;
+      return `<path d="M${x0} 2Q${x0 + 300} 76 ${x0 + 600} 2" ${linea("hoja", 2)}/>` + Array.from({ length: 9 }, (_, i) => {
+        const t = (i + .5) / 9, x = r(x0 + t * 600), y = r(2 + 148 * t * (1 - t)), n = tramo * 4 + (i - 1) / 2;
+        if (i % 2 === 0) return `<circle class="centro" cx="${x}" cy="${y + 13}" r="26" opacity=".16"/>${poner(farolito(), x, y + 13, 15)}`;
+        const hilo = n % 2 ? 22 : 40;
+        return `<g transform="translate(${x} ${y})"><g class="cuelga"><path d="M0 0V${hilo + 14}" ${linea("hoja", 1.6)}/>${poner(figuras[n % 2](n >> 1), 0, hilo + 30, 32)}</g></g>`;
+      }).join("");
+    }).join("");
+  };
+  return { Medio: medio, Premium: premium, guirnalda };
 })();

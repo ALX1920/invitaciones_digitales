@@ -24,23 +24,7 @@
 </head>
 <body>
 <header class="hero">
-  <svg class="picado" viewBox="0 0 2400 168" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-    <defs>
-      <mask id="corte" maskUnits="userSpaceOnUse" x="0" y="0" width="110" height="140">
-        <path fill="#fff" d="M0 0H110V118q-9.17 20-18.33 0q-9.17 20-18.33 0q-9.17 20-18.34 0q-9.17 20-18.33 0q-9.17 20-18.33 0q-9.17 20-18.34 0Z"/>
-        <g fill="#000">
-          <path d="M55 84C28 64 32 40 46 40q7 0 9 9q2-9 9-9c14 0 18 24-9 44Z"/>
-          <path d="M14 14h12l-6 9zM34 14h12l-6 9zM64 14h12l-6 9zM84 14h12l-6 9z"/>
-          <path d="M18 46q9 9 0 18q-9-9 0-18zM92 46q9 9 0 18q-9-9 0-18zM18 72q9 9 0 18q-9-9 0-18zM92 72q9 9 0 18q-9-9 0-18z"/>
-          <circle cx="55" cy="30" r="3.5"/><circle cx="36" cy="96" r="5"/><circle cx="55" cy="101" r="5"/><circle cx="74" cy="96" r="5"/>
-          <circle cx="9" cy="114" r="3.5"/><circle cx="27.5" cy="114" r="3.5"/><circle cx="46" cy="114" r="3.5"/><circle cx="64" cy="114" r="3.5"/><circle cx="82.5" cy="114" r="3.5"/><circle cx="101" cy="114" r="3.5"/>
-        </g>
-      </mask>
-      <g id="hoja"><rect width="110" height="140" fill="currentColor" mask="url(#corte)"/></g>
-    </defs>
-    <path d="M0 1Q300 47 600 1Q900 47 1200 1Q1500 47 1800 1Q2100 47 2400 1" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
-    <g data-picado></g>
-  </svg>
+  <svg class="guirnalda" viewBox="0 0 2400 168" preserveAspectRatio="xMidYMin slice" aria-hidden="true" data-guirnalda></svg>
 
   <nav class="barra" aria-label="Principal">
     <a class="marca" href="#inicio">Invitaciones Digitales</a>
@@ -84,6 +68,8 @@
       <fieldset class="tonos"><legend>Color: <span data-color></span></legend><div data-tonos></div>
         <p class="ayuda-tono" data-solo-libre hidden>El último círculo abre una paleta para elegir su propio tono.</p></fieldset>
       <fieldset class="decos" data-caja-decos hidden><legend>Decoración: <span data-deco></span></legend><div data-decos></div></fieldset>
+      <fieldset class="decos" data-caja-sonidos hidden><legend>Música: <span data-sonido></span></legend><div class="sonidos" data-sonidos></div>
+        <p class="ayuda-tono">Tóquenla para escucharla y otra vez para pararla. También pueden usar su propia canción.</p></fieldset>
       <div class="acciones">
         <a class="btn principal" data-pedir-esta target="_blank" rel="noopener">Pedir esta por WhatsApp</a>
         <a class="btn" data-completa target="_blank">Verla completa</a>
@@ -131,7 +117,7 @@
   <section class="bloque pasos">
     <h2>Cómo se pide</h2>
     <ol>
-      <li><h3>Elijan paquete, color y decoración</h3><p>Con la vista previa de arriba. Al tocar “Pedir” se abre WhatsApp con su elección ya escrita.</p></li>
+      <li><h3>Elijan paquete y diseño</h3><p>Con la vista previa de arriba. Al tocar “Pedir” se abre WhatsApp con su elección ya escrita.</p></li>
       <li><h3>Manden los datos</h3><p>Lugares, horarios y, según el paquete, sus fotos, su canción y la lista de invitados.</p></li>
       <li><h3>Compartan el enlace</h3><p>Reciben un enlace listo para mandar por WhatsApp o por donde prefieran.</p></li>
     </ol>
@@ -143,7 +129,7 @@
       <details><summary>¿Mis invitados tienen que descargar algo?</summary><p>No. La invitación es un enlace que se abre en el navegador de cualquier celular o computadora.</p></details>
       <details><summary>¿Cómo me llegan las confirmaciones?</summary><p>El invitado llena un formulario corto y se abre su WhatsApp con el mensaje escrito para el número que ustedes elijan. Está en los paquetes Medio y Premium.</p></details>
       <details><summary>¿Puedo usar otros colores?</summary><p>Sí. Los de la vista previa son ejemplos, en su invitación eligen los que quieran. En Premium pueden probar cualquier tono desde esta página, y además el diseño completo se hace a su gusto.</p></details>
-      <details><summary>¿Puedo poner nuestra canción?</summary><p>Sí, en Medio y Premium. La música tiene su botón para prenderla o apagarla cuando el invitado quiera.</p></details>
+      <details><summary>¿Puedo poner nuestra canción?</summary><p>Sí, en Medio y Premium. También pueden elegir una de nuestras melodías. La música tiene su botón para prenderla o apagarla cuando el invitado quiera.</p></details>
       <details><summary>¿Cómo se paga? ¿Y si cancelamos?</summary><p>La mitad para empezar y la mitad al aprobar la invitación. Si cancelan en los primeros 5 días hábiles les devolvemos todo. Los demás casos están en los <a href="terminos.html">términos y condiciones</a>.</p></details>
       <details><summary>¿Cuánto tarda y cuántos cambios puedo pedir?</summary><p>La primera versión llega en 5 días hábiles desde que tenemos el primer pago y todos sus datos. Incluye 2 rondas de cambios.</p></details>
       <details><summary>¿Las muestras llevan fotos de verdad?</summary><p>Las muestras usan ilustraciones para apartar el lugar. En su invitación van sus fotos, y se pueden ampliar al tocarlas.</p></details>
@@ -162,6 +148,8 @@
 
 <script src="comun/negocio.js"></script>
 <script src="comun/qrcode.js"></script>
+<script src="comun/adornos.js"></script>
+<script src="comun/decoraciones.js"></script>
 <script src="sitio/portada.js"></script>
 </body>
 </html>
