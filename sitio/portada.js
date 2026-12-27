@@ -4,11 +4,11 @@
   const $ = sel => document.querySelector(sel);
   const $$ = sel => [...document.querySelectorAll(sel)];
   const CARPETAS = { "Básico": "basico", "Medio": "medio", "Premium": "premium" };
-  /* Cada evento: carpeta de sus muestras, datos de ejemplo y textos de la página.
+  /* Cada evento: carpeta de sus muestras, paquete que lleva la etiqueta "Recomendado", datos de ejemplo y textos de la página.
      Las claves de "textos" son los data-texto de index.html. */
   const EVENTOS = {
     boda: {
-      carpeta: "", demo: ["Ana", "Marco"], fecha: "2027-06-12", pedido: "", dia: "La boda", hablar: "mi boda", regalos: "Mesa de regalos",
+      carpeta: "", recomendado: "Premium", demo: ["Ana", "Marco"], fecha: "2027-06-12", pedido: "", dia: "La boda", hablar: "mi boda", regalos: "Mesa de regalos",
       textos: {
         titulo: "Vean su invitación de boda antes de pedirla",
         ayuda: "Escriban sus nombres y la fecha. El celular les muestra lo que van a abrir sus invitados.",
@@ -16,7 +16,7 @@
       }
     },
     xv: {
-      carpeta: "xv-", demo: ["Valentina"], fecha: "2027-05-22", pedido: " para XV años", dia: "La fiesta", hablar: "unos XV años", regalos: "Mesa de regalos",
+      carpeta: "xv-", recomendado: "Premium", demo: ["Valentina"], fecha: "2027-05-22", pedido: " para XV años", dia: "La fiesta", hablar: "unos XV años", regalos: "Mesa de regalos",
       textos: {
         titulo: "Vean la invitación de sus XV antes de pedirla",
         ayuda: "Escriban el nombre de la quinceañera y la fecha. El celular les muestra lo que van a abrir sus invitados.",
@@ -24,7 +24,7 @@
       }
     },
     cumple: {
-      carpeta: "cumple-", demo: ["Sofía"], fecha: "2027-08-14", pedido: " para cumpleaños", dia: "La fiesta", hablar: "un cumpleaños", regalos: "Mesa de regalos",
+      carpeta: "cumple-", recomendado: "Medio", demo: ["Sofía"], fecha: "2027-08-14", pedido: " para cumpleaños", dia: "La fiesta", hablar: "un cumpleaños", regalos: "Mesa de regalos",
       textos: {
         titulo: "Vean la invitación de su cumpleaños antes de pedirla",
         ayuda: "Escriban el nombre de quien cumple años y la fecha. El celular les muestra lo que van a abrir sus invitados.",
@@ -32,7 +32,7 @@
       }
     },
     bautizo: {
-      carpeta: "bautizo-", demo: ["Mateo"], fecha: "2027-04-17", pedido: " para bautizo", dia: "El bautizo", hablar: "un bautizo", regalos: "Mesa de regalos",
+      carpeta: "bautizo-", recomendado: "Medio", demo: ["Mateo"], fecha: "2027-04-17", pedido: " para bautizo", dia: "El bautizo", hablar: "un bautizo", regalos: "Mesa de regalos",
       textos: {
         titulo: "Vean la invitación de su bautizo antes de pedirla",
         ayuda: "Escriban el nombre de quien se bautiza y la fecha. El celular les muestra lo que van a abrir sus invitados.",
@@ -40,7 +40,7 @@
       }
     },
     baby: {
-      carpeta: "baby-", demo: ["Emma"], fecha: "2027-07-24", pedido: " para baby shower", dia: "El baby shower", hablar: "un baby shower", regalos: "Mesa de regalos",
+      carpeta: "baby-", recomendado: "Medio", demo: ["Emma"], fecha: "2027-07-24", pedido: " para baby shower", dia: "El baby shower", hablar: "un baby shower", regalos: "Mesa de regalos",
       textos: {
         titulo: "Vean la invitación de su baby shower antes de pedirla",
         ayuda: "Escriban el nombre del bebé o de la mamá y la fecha. El celular les muestra lo que van a abrir sus invitados.",
@@ -48,7 +48,7 @@
       }
     },
     graduacion: {
-      carpeta: "graduacion-", demo: ["Daniela"], fecha: "2027-07-03", pedido: " para graduación", dia: "La graduación", hablar: "una graduación", regalos: "Mesa de regalos",
+      carpeta: "graduacion-", recomendado: "Medio", demo: ["Daniela"], fecha: "2027-07-03", pedido: " para graduación", dia: "La graduación", hablar: "una graduación", regalos: "Mesa de regalos",
       textos: {
         titulo: "Vean la invitación de su graduación antes de pedirla",
         ayuda: "Escriban quién se gradúa y la fecha. El celular les muestra lo que van a abrir sus invitados.",
@@ -56,7 +56,7 @@
       }
     },
     posada: {
-      carpeta: "posada-", demo: ["la familia Ramírez"], fecha: "2027-12-18", pedido: " para posada", dia: "La posada", hablar: "una posada", regalos: "Intercambio de regalos",
+      carpeta: "posada-", recomendado: "Básico", demo: ["la familia Ramírez"], fecha: "2027-12-18", pedido: " para posada", dia: "La posada", hablar: "una posada", regalos: "Intercambio de regalos",
       textos: {
         titulo: "Vean la invitación de su posada antes de pedirla",
         ayuda: "Escriban quién invita y la fecha. El celular les muestra lo que van a abrir sus invitados.",
@@ -140,6 +140,7 @@
     n1.placeholder = demo[0];
     $("[data-hablar]").href = whatsapp(`Hola, quiero información sobre las invitaciones digitales para ${hablar}.`);
     pintarComparativa();
+    marcarRecomendado();
     elegirPaquete(estado.paquete);
   }
   $$("[name=evento]").forEach(r => r.addEventListener("change", () => {
@@ -178,6 +179,13 @@
     : v === false ? '<td class="no"><span aria-hidden="true">–</span><span class="oculto">No incluido</span></td>' : `<td>${v}</td>`;
   function pintarComparativa() {
     $("[data-comparativa]").innerHTML = filas().map(([que, ...v]) => `<tr><th scope="row">${que}</th>${v.map(celda).join("")}</tr>`).join("");
+  }
+
+  // La etiqueta y la columna resaltada de la tabla siguen al evento
+  function marcarRecomendado() {
+    const cual = evento().recomendado, columna = Object.keys(CARPETAS).indexOf(cual) + 1;
+    $$("[data-reco]").forEach(el => { el.hidden = el.dataset.reco !== cual; });
+    $$("table tr").forEach(tr => [...tr.children].forEach((c, i) => c.classList.toggle("destacada", i === columna)));
   }
 
   /* ---- Boleto de ejemplo ---- */
