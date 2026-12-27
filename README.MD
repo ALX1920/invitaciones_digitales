@@ -119,19 +119,23 @@ La portada abre en el evento que diga el enlace. Úsalos en la publicación de c
 
 | Evento | Enlace |
 | --- | --- |
-| Boda | `https://tu-dominio/?evento=boda` |
-| XV años | `https://tu-dominio/?evento=xv` |
-| Cumpleaños | `https://tu-dominio/?evento=cumple` |
-| Bautizo | `https://tu-dominio/?evento=bautizo` |
-| Baby shower | `https://tu-dominio/?evento=baby` |
-| Graduación | `https://tu-dominio/?evento=graduacion` |
-| Posada | `https://tu-dominio/?evento=posada` |
+| Boda | `https://invitaciones-digitales-mx.pages.dev/?evento=boda` |
+| XV años | `https://invitaciones-digitales-mx.pages.dev/?evento=xv` |
+| Cumpleaños | `https://invitaciones-digitales-mx.pages.dev/?evento=cumple` |
+| Bautizo | `https://invitaciones-digitales-mx.pages.dev/?evento=bautizo` |
+| Baby shower | `https://invitaciones-digitales-mx.pages.dev/?evento=baby` |
+| Graduación | `https://invitaciones-digitales-mx.pages.dev/?evento=graduacion` |
+| Posada | `https://invitaciones-digitales-mx.pages.dev/?evento=posada` |
 
 Los textos, los datos de ejemplo y la carpeta de muestras de cada evento están en `sitio/portada.js`, en `EVENTOS`. Los textos que usa la invitación están en `comun/invitacion.js`, en `TIPOS`.
 
-## Pendiente
+## La página publicada
 
-- Imagen al compartir por WhatsApp: falta agregar `og:image`, que necesita la dirección web definitiva.
+Está en https://invitaciones-digitales-mx.pages.dev, en Cloudflare Pages. Se publica sola cada vez que cambia la rama `main`.
+
+La imagen que sale al compartirla por WhatsApp es `sitio/compartir.jpg`. Si cambias de dominio, actualiza las líneas `og:url` y `og:image` de `index.html`.
+
+Los colores de la portada y de las páginas legales están al inicio de `sitio/portada.css`. Los de `404.html` van dentro de ese archivo.
 
 ## Verla en tu computadora
 
