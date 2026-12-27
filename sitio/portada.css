@@ -49,6 +49,11 @@ h1{font-size:clamp(2.4rem,4.7vw,3.7rem);max-width:15ch}
 .tres b{display:block;font-size:1.15rem}
 .tres :checked+span{background:#fff;color:var(--tinta)}
 .tres :focus-visible+span{outline:3px solid var(--mango);outline-offset:2px}
+/* Qué se celebra: arriba de todo, cambia la página completa */
+.eventos{margin-bottom:22px}
+.eventos .tres{max-width:400px}
+.eventos .tres span{padding:12px 6px;font-weight:600}
+[hidden]{display:none!important}
 .tonos legend span{font-weight:400}
 .tonos div{display:flex;gap:12px;min-height:44px}
 .tonos button{width:44px;height:44px;border-radius:50%;border:3px solid var(--bugambilia);box-shadow:0 0 0 1.5px rgba(255,255,255,.5);cursor:pointer}

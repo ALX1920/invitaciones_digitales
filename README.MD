@@ -1,11 +1,11 @@
 # Invitaciones digitales
 
-Portada de venta y tres muestras de invitación de boda. Es HTML, CSS y JavaScript sin instalación: se sube la carpeta completa a cualquier hosting.
+Portada de venta y nueve muestras de invitación: boda, XV años y posada, cada una en Básico, Medio y Premium. Es HTML, CSS y JavaScript sin instalación: se sube la carpeta completa a cualquier hosting.
 
 | Carpeta | Qué hay |
 | --- | --- |
-| `index.html` y `sitio/` | La portada: vista previa con los nombres del cliente, comparativa y pedido por WhatsApp |
-| `muestras/` | Básico, Medio y Premium. Cada una tiene su diseño y su `CONFIG` |
+| `index.html` y `sitio/` | La portada: elección de boda, XV años o posada, vista previa con los nombres del cliente, comparativa y pedido por WhatsApp |
+| `muestras/` | `basico`, `medio` y `premium` son de boda. Las demás llevan el evento delante: `xv-medio`, `posada-premium`. Cada una tiene su diseño y su `CONFIG` |
 | `comun/` | Lo que comparten todas: motor, estilos base, flores e iconos, QR |
 | `clientes/` | Una carpeta por cada invitación vendida |
 
@@ -15,7 +15,7 @@ Solo en `comun/negocio.js`. La portada y las muestras lo leen de ahí. La tabla 
 
 ## Hacer la invitación de un cliente
 
-1. Copia la carpeta del paquete, por ejemplo `muestras/medio`, a `clientes/ana-y-marco` (si `clientes/` no existe, créala). Debe quedar directamente dentro de `clientes/` para que encuentre `comun/`.
+1. Copia la carpeta del evento y el paquete, por ejemplo `muestras/medio` (boda) o `muestras/xv-medio`, a `clientes/ana-y-marco` (si `clientes/` no existe, créala). Debe quedar directamente dentro de `clientes/` para que encuentre `comun/`.
 2. En su `index.html`, dentro de `CONFIG`:
    - `muestra: false` quita el precio, el botón de pedir y el selector de colores.
    - Cambia nombres, fecha, lugares, mapa e itinerario.
@@ -23,7 +23,8 @@ Solo en `comun/negocio.js`. La portada y las muestras lo leen de ahí. La tabla 
    - `paleta` es el color elegido: 0 es el primero de `PALETAS`.
    - Pon las fotos en `fotos/` y la canción en la misma carpeta, y escribe sus rutas en `fotos` y `musica`.
 3. Arriba, en `<head>`, cambia el título y las líneas `description` y `og:`. Es lo que se ve al mandar el enlace por WhatsApp.
-4. En la galería, cambia el texto "Aquí van las fotos de los novios" (paquete Medio).
+4. En la galería, cambia el texto que empieza con "Aquí van" (paquete Medio).
+5. En XV años y posadas, revisa también los textos escritos en el HTML: por ejemplo, el código de vestimenta o "te invita a su", que en plural es "te invitan a su".
 
 ### Datos de `CONFIG`
 
@@ -31,13 +32,14 @@ Solo en `comun/negocio.js`. La portada y las muestras lo leen de ahí. La tabla 
 | --- | --- | --- |
 | `muestra` | Todos | `true` solo en las muestras, `false` en la de un cliente |
 | `paquete`, `notaColores` | Todos | Textos de la barra y del selector de colores de la muestra |
-| `novios` | Todos | Los dos nombres. Las iniciales y el tamaño de letra se ajustan solos |
+| `evento` | Todos | `boda`, `xv` o `posada`. Cambia los textos del calendario, de compartir y de las confirmaciones, y las ilustraciones de la galería. Si falta, es boda |
+| `novios` | Todos | De quién es el evento. Boda: `["Ana", "Marco"]`. XV años: `["Valentina"]`. Posada: quién invita, `["la familia Ramírez"]`. El tamaño de letra se ajusta solo |
 | `fecha` | Todos | Día y hora de inicio, por ejemplo `2027-06-12T17:00:00-06:00` |
 | `duracionHoras` | Todos | Cuánto dura el evento al agregarlo al calendario |
 | `ceremonia`, `recepcion` | Todos | Hora y lugar, como se leen en la invitación |
 | `mapa` | Todos | Enlace de Google Maps del botón de ubicación |
 | `paleta` | Todos | Posición del color en `PALETAS`, empezando en 0 |
-| `diasParaConfirmar` | Medio, Premium | Días antes de la boda para la fecha límite de confirmación |
+| `diasParaConfirmar` | Medio, Premium | Días antes del evento para la fecha límite de confirmación |
 | `whatsappConfirmaciones` | Medio, Premium | Número que recibe las confirmaciones |
 | `musica` | Medio, Premium | Ruta del mp3. Vacío: suena una melodía de demostración |
 | `fotos` | Medio, Premium | Lista de rutas. Vacía: salen ilustraciones. Con 6 fotos la cuadrícula queda completa |
@@ -59,13 +61,25 @@ El nombre y los pases viajan en el enlace, así que alguien podría editarlos. P
 
 ## Antes de tocar `comun/`
 
-Las invitaciones ya entregadas también usan esos archivos. Después de un cambio ahí, abre las tres muestras y alguna invitación de `clientes/` para revisar que sigan bien.
+Las invitaciones ya entregadas también usan esos archivos. Después de un cambio ahí, abre las nueve muestras y alguna invitación de `clientes/` para revisar que sigan bien.
 
 ## Cómo se conecta la portada
 
 El celular de la portada carga la muestra real en un `iframe` con `?vista=1`. La portada le manda nombres, fecha y color, y la muestra le responde con sus colores disponibles. Por eso un color nuevo en `PALETAS` aparece solo en la portada.
 
-Las muestras también aceptan esos datos en el enlace: `?n1=Ana&n2=Luis&fecha=2027-11-20&color=1`. Las invitaciones con `muestra: false` los ignoran.
+Las muestras también aceptan esos datos en el enlace: `?n1=Ana&n2=Luis&fecha=2027-11-20&color=1`. En XV años y posadas solo se usa `n1`. Las invitaciones con `muestra: false` los ignoran.
+
+### Enlaces para redes
+
+La portada abre en el evento que diga el enlace. Úsalos en la publicación de cada video:
+
+| Evento | Enlace |
+| --- | --- |
+| Boda | `https://tu-dominio/?evento=boda` |
+| XV años | `https://tu-dominio/?evento=xv` |
+| Posada | `https://tu-dominio/?evento=posada` |
+
+Los textos, los datos de ejemplo y la carpeta de muestras de cada evento están en `sitio/portada.js`, en `EVENTOS`. Los textos que usa la invitación están en `comun/invitacion.js`, en `TIPOS`.
 
 ## Pendiente
 

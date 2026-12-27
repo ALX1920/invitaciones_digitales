@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Invitaciones digitales para bodas | Véanla con sus nombres</title>
-<meta name="description" content="Escriban sus nombres y vean su invitación de boda digital antes de pedirla. Cuenta regresiva, mapa, galería, confirmación por WhatsApp y pases con nombre.">
+<title>Invitaciones digitales para bodas, XV años y posadas | Véanla con sus nombres</title>
+<meta name="description" content="Escriban sus nombres y vean su invitación digital de boda, XV años o posada antes de pedirla. Cuenta regresiva, mapa, galería, confirmación por WhatsApp y pases con nombre.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Vean su invitación de boda antes de pedirla">
+<meta property="og:title" content="Vean su invitación de boda, XV años o posada antes de pedirla">
 <meta property="og:description" content="Escriban sus nombres, elijan el color y mírenla en el celular.">
 <meta name="theme-color" content="#a30f50">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a30f50'/%3E%3Cpath d='M6 10h20v13H6zM6 10l10 8 10-8' fill='none' stroke='%23ffb937' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -42,12 +42,19 @@
 
   <div class="escenario" id="inicio">
     <div class="intro">
-      <h1>Vean su invitación de boda antes de pedirla</h1>
-      <p>Escriban sus nombres y la fecha. El celular les muestra lo que van a abrir sus invitados.</p>
+      <fieldset class="eventos"><legend class="oculto">¿Qué van a celebrar?</legend>
+        <div class="tres">
+          <label><input type="radio" name="evento" value="boda" checked><span>Boda</span></label>
+          <label><input type="radio" name="evento" value="xv"><span>XV años</span></label>
+          <label><input type="radio" name="evento" value="posada"><span>Posada</span></label>
+        </div>
+      </fieldset>
+      <h1 data-texto="titulo">Vean su invitación de boda antes de pedirla</h1>
+      <p data-texto="ayuda">Escriban sus nombres y la fecha. El celular les muestra lo que van a abrir sus invitados.</p>
       <div class="campos">
-        <div class="campo"><label for="n1">Sus nombres</label>
-          <div class="par"><input id="n1" maxlength="24" placeholder="Ana" autocomplete="off"><span aria-hidden="true">&amp;</span><input id="n2" maxlength="24" placeholder="Marco" autocomplete="off" aria-label="Segundo nombre"></div></div>
-        <div class="campo fecha"><label for="fecha">Fecha de la boda</label><input id="fecha" type="date"></div>
+        <div class="campo"><label for="n1" data-texto="quien">Sus nombres</label>
+          <div class="par"><input id="n1" maxlength="24" placeholder="Ana" autocomplete="off"><span aria-hidden="true" data-solo-boda>&amp;</span><input id="n2" data-solo-boda maxlength="24" placeholder="Marco" autocomplete="off" aria-label="Segundo nombre"></div></div>
+        <div class="campo fecha"><label for="fecha" data-texto="fecha">Fecha de la boda</label><input id="fecha" type="date"></div>
       </div>
     </div>
 
@@ -100,7 +107,7 @@
         <a class="btn claro" data-abrir-pase target="_blank">Abrir su invitación</a>
       </div>
       <div class="boleto">
-        <div class="datos"><p>Boda de <span data-boleto-novios></span></p><p class="quien" data-boleto-nombre></p><p class="cuantos" data-boleto-pases></p></div>
+        <div class="datos"><p><span data-texto="boleto">Boda de</span> <span data-boleto-novios></span></p><p class="quien" data-boleto-nombre></p><p class="cuantos" data-boleto-pases></p></div>
         <div class="codigo" data-boleto-qr></div>
       </div>
     </div>
@@ -127,7 +134,7 @@
   </section>
 
   <section class="cierre">
-    <h2>¿Tienen fecha? Platíquennos de su boda</h2>
+    <h2 data-texto="cierre">¿Tienen fecha? Platíquennos de su boda</h2>
     <a class="btn principal" data-hablar target="_blank" rel="noopener">Escribir por WhatsApp</a>
   </section>
 </main>

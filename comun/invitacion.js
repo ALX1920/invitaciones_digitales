@@ -17,6 +17,15 @@
   const VISTA = MUESTRA && params.has("vista");
   ESTILO.classList.toggle("vista", VISTA);
 
+  /* Cómo se nombra cada evento en los mensajes y el calendario.
+     Sin CONFIG.evento es una boda, como las invitaciones ya entregadas. */
+  const TIPOS = {
+    boda: { nombre: "Boda de", frase: "la boda de", archivo: "boda", momentos: ["Ceremonia", "Recepción"], pedido: "" },
+    xv: { nombre: "XV años de", frase: "los XV años de", archivo: "xv", momentos: ["Misa", "Recepción"], pedido: " para XV años" },
+    posada: { nombre: "Posada de", frase: "la posada de", archivo: "posada", momentos: ["Pedimos posada", "Piñata y cena"], pedido: " para posada" }
+  };
+  const CLAVE = TIPOS[CONFIG.evento] ? CONFIG.evento : "boda", TIPO = TIPOS[CLAVE];
+
   const evento = { novios: [...CONFIG.novios], fecha: CONFIG.fecha };
   let paletaActual = 0;
 
@@ -42,7 +51,7 @@
   function pintarEvento() {
     const fecha = cuando();
     llenar("[data-novio1]", evento.novios[0]);
-    llenar("[data-novio2]", evento.novios[1]);
+    llenar("[data-novio2]", evento.novios[1] ?? "");
     llenar("[data-titulo]", titulo());
     llenar("[data-iniciales]", evento.novios.map(n => n.charAt(0).toUpperCase()).join("&"));
     llenar("[data-fecha-texto]", conMayuscula(fechaLarga(fecha, { weekday: "long", day: "numeric", month: "long", year: "numeric" })));
@@ -102,26 +111,26 @@
     if (!$("[data-cal-google], [data-cal-ics]")) return;
     const inicio = cuando(), fin = new Date(+inicio + (CONFIG.duracionHoras ?? 8) * 36e5);
     const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-    const nombre = "Boda de " + titulo();
-    const detalle = `Ceremonia: ${CONFIG.ceremonia.hora}, ${CONFIG.ceremonia.lugar}\nRecepción: ${CONFIG.recepcion.hora}, ${CONFIG.recepcion.lugar}`;
+    const nombre = `${TIPO.nombre} ${titulo()}`;
+    const detalle = `${TIPO.momentos[0]}: ${CONFIG.ceremonia.hora}, ${CONFIG.ceremonia.lugar}\n${TIPO.momentos[1]}: ${CONFIG.recepcion.hora}, ${CONFIG.recepcion.lugar}`;
     const google = "https://calendar.google.com/calendar/render?" + new URLSearchParams({
       action: "TEMPLATE", text: nombre, dates: `${utc(inicio)}/${utc(fin)}`, details: detalle, location: CONFIG.ceremonia.lugar });
     $$("[data-cal-google]").forEach(a => { a.href = google; a.target = "_blank"; a.rel = "noopener"; });
     const escapar = t => t.replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n");
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Invitaciones Digitales//ES", "BEGIN:VEVENT",
-      `UID:${utc(inicio)}-boda@invitaciones`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(inicio)}`, `DTEND:${utc(fin)}`,
+      `UID:${utc(inicio)}-${TIPO.archivo}@invitaciones`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(inicio)}`, `DTEND:${utc(fin)}`,
       `SUMMARY:${escapar(nombre)}`, `DESCRIPTION:${escapar(detalle)}`, `LOCATION:${escapar(CONFIG.ceremonia.lugar)}`,
       "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     if (urlIcs) URL.revokeObjectURL(urlIcs);
     urlIcs = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-    $$("[data-cal-ics]").forEach(a => { a.href = urlIcs; a.download = "boda.ics"; });
+    $$("[data-cal-ics]").forEach(a => { a.href = urlIcs; a.download = TIPO.archivo + ".ics"; });
   }
 
   /* ---- Códigos QR ---- */
   const estaPagina = location.href.split(/[?#]/)[0];
   $$("[data-qr-pagina]").forEach(el => crearQR(el, estaPagina, "#1d1418", "Código QR que abre esta invitación"));
   $$("[data-compartir]").forEach(b => b.addEventListener("click", async () => {
-    const texto = `Están invitados a la boda de ${titulo()}`;
+    const texto = `Están invitados a ${TIPO.frase} ${titulo()}`;
     if (navigator.share) { try { await navigator.share({ title: titulo(), text: texto, url: estaPagina }); } catch { /* la persona canceló */ } }
     else window.open("https://wa.me/?text=" + encodeURIComponent(`${texto}: ${estaPagina}`), "_blank");
   }));
@@ -130,7 +139,7 @@
   $$("[data-galeria]").forEach(galeria => {
     const fotos = CONFIG.fotos?.length
       ? CONFIG.fotos.map((ruta, i) => ({ nombre: `Foto ${i + 1}`, crear: () => crear("img", { src: ruta, alt: `Foto ${i + 1} de ${titulo()}`, loading: "lazy" }) }))
-      : escenas.map(([nombre, dibujar]) => ({ nombre, crear: () => { const c = crear("div"); c.innerHTML = dibujar(); return c.firstElementChild; } }));
+      : escenas[CLAVE].map(([nombre, dibujar]) => ({ nombre, crear: () => { const c = crear("div"); c.innerHTML = dibujar(); return c.firstElementChild; } }));
     const marco = crear("div");
     const cerrar = crear("form", { method: "dialog" }, crear("button", { textContent: "Cerrar" }));
     const visor = crear("dialog", { className: "visor" }, marco, cerrar);
@@ -172,8 +181,8 @@
       e.preventDefault();
       const d = new FormData(form), nombre = d.get("nombre").trim(), n = Number(d.get("personas"));
       let texto = d.get("asiste") === "si"
-        ? `¡Hola! Soy ${nombre} y confirmo mi asistencia a la boda de ${titulo()}. ${n === 1 ? "Asistirá 1 persona." : `Seremos ${n} personas.`}`
-        : `¡Hola! Soy ${nombre}. Lamentablemente no podré asistir a la boda de ${titulo()}.`;
+        ? `¡Hola! Soy ${nombre} y confirmo mi asistencia a ${TIPO.frase} ${titulo()}. ${n === 1 ? "Asistirá 1 persona." : `Seremos ${n} personas.`}`
+        : `¡Hola! Soy ${nombre}. Lamentablemente no podré asistir a ${TIPO.frase} ${titulo()}.`;
       if (d.get("mensaje").trim()) texto += `\nMensaje: ${d.get("mensaje").trim()}`;
       const url = enlaceWhatsApp(CONFIG.whatsappConfirmaciones, texto);
       if (!window.open(url, "_blank")) location.href = url; // algunos navegadores bloquean la pestaña nueva
@@ -279,11 +288,11 @@
   if (MUESTRA) {
     const precio = NEGOCIO.precios[CONFIG.paquete];
     const pedir = crear("a", { className: "pedir", textContent: "La quiero", target: "_blank", rel: "noopener" });
-    const volver = crear("a", { href: "../../index.html#paquetes", textContent: `${CONFIG.paquete} ${precio}`, title: "Ver todos los paquetes" });
+    const volver = crear("a", { href: `../../index.html?evento=${CLAVE}#paquetes`, textContent: `${CONFIG.paquete} ${precio}`, title: "Ver todos los paquetes" });
     actualizarPedido = () => {
       const propia = titulo() !== CONFIG.novios.join(" & ");
       pedir.href = enlaceWhatsApp(NEGOCIO.whatsapp,
-        `Hola, me interesa el paquete ${CONFIG.paquete} (${precio}) de invitaciones digitales, en color ${PALETAS[paletaActual].nombre}.` +
+        `Hola, me interesa el paquete ${CONFIG.paquete} (${precio}) de invitaciones digitales${TIPO.pedido}, en color ${PALETAS[paletaActual].nombre}.` +
         (propia ? ` Es para ${titulo()}, el ${fechaLarga(cuando(), { day: "numeric", month: "long", year: "numeric" })}.` : ""));
     };
     const ops = crear("div", { className: "ops" }, ...PALETAS.map((p, i) => {
@@ -304,7 +313,8 @@
 
     /* La portada manda nombres, fecha y color; aquí se validan y se pintan */
     const personalizar = ({ n1, n2, fecha, color }) => {
-      evento.novios = [limpiarNombre(n1) || CONFIG.novios[0], limpiarNombre(n2) || CONFIG.novios[1]];
+      // XV y posada llevan un solo nombre: el segundo se ignora
+      evento.novios = CONFIG.novios.map((demo, i) => limpiarNombre([n1, n2][i]) || demo);
       const hora = CONFIG.fecha.slice(10);
       evento.fecha = /^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "") && !isNaN(new Date(fecha + hora)) ? fecha + hora : CONFIG.fecha;
       pintarEvento();
