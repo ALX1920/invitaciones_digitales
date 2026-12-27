@@ -4,14 +4,47 @@
   const $ = sel => document.querySelector(sel);
   const $$ = sel => [...document.querySelectorAll(sel)];
   const CARPETAS = { "Básico": "basico", "Medio": "medio", "Premium": "premium" };
-  const FECHA_DEMO = "2027-06-12";
+  /* Cada evento: carpeta de sus muestras, datos de ejemplo y textos de la página.
+     Las claves de "textos" son los data-texto de index.html. */
+  const EVENTOS = {
+    boda: {
+      carpeta: "", demo: ["Ana", "Marco"], fecha: "2027-06-12", pedido: "", dia: "La boda", hablar: "mi boda", regalos: "Mesa de regalos",
+      textos: {
+        titulo: "Vean su invitación de boda antes de pedirla",
+        ayuda: "Escriban sus nombres y la fecha. El celular les muestra lo que van a abrir sus invitados.",
+        quien: "Sus nombres", fecha: "Fecha de la boda", boleto: "Boda de", cierre: "¿Tienen fecha? Platíquennos de su boda"
+      }
+    },
+    xv: {
+      carpeta: "xv-", demo: ["Valentina"], fecha: "2027-05-22", pedido: " para XV años", dia: "La fiesta", hablar: "unos XV años", regalos: "Mesa de regalos",
+      textos: {
+        titulo: "Vean la invitación de sus XV antes de pedirla",
+        ayuda: "Escriban el nombre de la quinceañera y la fecha. El celular les muestra lo que van a abrir sus invitados.",
+        quien: "Nombre de la quinceañera", fecha: "Fecha de la fiesta", boleto: "XV años de", cierre: "¿Ya hay fecha? Platíquennos de sus XV"
+      }
+    },
+    posada: {
+      carpeta: "posada-", demo: ["la familia Ramírez"], fecha: "2027-12-18", pedido: " para posada", dia: "La posada", hablar: "una posada", regalos: "Intercambio de regalos",
+      textos: {
+        titulo: "Vean la invitación de su posada antes de pedirla",
+        ayuda: "Escriban quién invita y la fecha. El celular les muestra lo que van a abrir sus invitados.",
+        quien: "Quién invita", fecha: "Fecha de la posada", boleto: "Posada de", cierre: "¿Ya hay fecha? Platíquennos de su posada"
+      }
+    }
+  };
   const marco = $("[data-vista]"), n1 = $("#n1"), n2 = $("#n2"), fecha = $("#fecha");
-  const estado = { paquete: "Medio", color: 0, paletas: [] };
+  const estado = { evento: "boda", paquete: "Medio", color: 0, paletas: [] };
 
   const whatsapp = texto => `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(texto)}`;
-  const nombres = () => [n1.value.trim() || n1.placeholder, n2.value.trim() || n2.placeholder];
-  const muestra = extra => `muestras/${CARPETAS[estado.paquete]}/index.html?${new URLSearchParams(extra)}`;
-  const datos = () => ({ n1: n1.value.trim(), n2: n2.value.trim(), fecha: fecha.value || FECHA_DEMO, color: estado.color });
+  const evento = () => EVENTOS[estado.evento];
+  // Lo que escribió el cliente: dos nombres en boda, uno en los demás
+  const escritos = () => [n1, n2].slice(0, evento().demo.length).map(c => c.value.trim());
+  const nombres = () => escritos().map((n, i) => n || evento().demo[i]);
+  const muestra = extra => `muestras/${evento().carpeta}${CARPETAS[estado.paquete]}/index.html?${new URLSearchParams(extra)}`;
+  const datos = () => {
+    const [a, b] = escritos();
+    return { n1: a, ...(b !== undefined && { n2: b }), fecha: fecha.value || evento().fecha, color: estado.color };
+  };
 
   $$("[data-precio]").forEach(el => { el.textContent = NEGOCIO.precios[el.dataset.precio]; });
 
@@ -37,9 +70,10 @@
     $("[data-color]").textContent = color ?? "";
 
     const { paquete } = estado, precio = NEGOCIO.precios[paquete];
-    let texto = `Hola, me interesa el paquete ${paquete} (${precio}) de invitaciones digitales${color ? `, en color ${color}` : ""}.`;
-    if (n1.value.trim() || n2.value.trim()) texto += ` Es para ${[n1.value.trim(), n2.value.trim()].filter(Boolean).join(" y ")}.`;
-    if (fecha.value) texto += ` La boda es el ${new Date(fecha.value + "T12:00").toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" })}.`;
+    let texto = `Hola, me interesa el paquete ${paquete} (${precio}) de invitaciones digitales${evento().pedido}${color ? `, en color ${color}` : ""}.`;
+    const quienes = escritos().filter(Boolean).join(" y ");
+    if (quienes) texto += ` Es para ${quienes}.`;
+    if (fecha.value) texto += ` ${evento().dia} es el ${new Date(fecha.value + "T12:00").toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" })}.`;
     $$("[data-pedir-esta]").forEach(a => { a.href = whatsapp(texto); });
     $("[data-completa]").href = muestra(datos());
     $("[data-fija-paquete]").textContent = paquete;
@@ -64,6 +98,26 @@
     actualizar();
     cargarMuestra();
   }
+  /* ---- Boda, XV años o posada ---- */
+  function elegirEvento(cual) {
+    estado.evento = cual;
+    $(`[name=evento][value="${cual}"]`).checked = true;
+    const { textos, demo, hablar } = evento();
+    $$("[data-texto]").forEach(el => { el.textContent = textos[el.dataset.texto]; });
+    $$("[data-solo-boda]").forEach(el => { el.hidden = demo.length < 2; });
+    n1.placeholder = demo[0];
+    $("[data-hablar]").href = whatsapp(`Hola, quiero información sobre las invitaciones digitales para ${hablar}.`);
+    pintarComparativa();
+    elegirPaquete(estado.paquete);
+  }
+  $$("[name=evento]").forEach(r => r.addEventListener("change", () => {
+    n1.value = n2.value = ""; // los nombres de una boda no sirven para una posada
+    elegirEvento(r.value);
+    // La dirección queda lista para compartir: index.html?evento=xv
+    const url = new URL(location.href);
+    url.searchParams.set("evento", r.value);
+    history.replaceState(null, "", url);
+  }));
   $$("[name=paquete]").forEach(r => r.addEventListener("change", () => elegirPaquete(r.value)));
   $$("[data-probar]").forEach(b => b.addEventListener("click", () => {
     elegirPaquete(b.dataset.probar);
@@ -72,7 +126,7 @@
   [n1, n2, fecha].forEach(c => c.addEventListener("input", actualizar));
 
   /* ---- Comparativa: true = incluido, false = no, texto = detalle ---- */
-  const filas = [
+  const filas = () => [
     ["Cuenta regresiva", true, true, true],
     ["Lugares, horarios y mapa", true, true, true],
     ["Botón para agregar al calendario", true, true, true],
@@ -85,12 +139,14 @@
     ["Confirmación por WhatsApp", false, true, true],
     ["Sobre que se abre", false, false, true],
     ["Pase con nombre por invitado", false, false, true],
-    ["Mesa de regalos", false, false, true]
+    [evento().regalos, false, false, true]
   ];
   const celda = v => v === true
     ? '<td><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg><span class="oculto">Incluido</span></td>'
     : v === false ? '<td class="no"><span aria-hidden="true">–</span><span class="oculto">No incluido</span></td>' : `<td>${v}</td>`;
-  $("[data-comparativa]").innerHTML = filas.map(([que, ...v]) => `<tr><th scope="row">${que}</th>${v.map(celda).join("")}</tr>`).join("");
+  function pintarComparativa() {
+    $("[data-comparativa]").innerHTML = filas().map(([que, ...v]) => `<tr><th scope="row">${que}</th>${v.map(celda).join("")}</tr>`).join("");
+  }
 
   /* ---- Boleto de ejemplo ---- */
   const invitado = $("#invitado"), lugares = $("#lugares");
@@ -103,11 +159,9 @@
     $("[data-boleto-pases]").textContent = textoPases;
     crearQR($("[data-boleto-qr]"), `PASE | ${novios} | ${quien} | ${textoPases}`, "#2c0d1c", "Código QR de ejemplo");
     const { color, ...resto } = datos();
-    $("[data-abrir-pase]").href = `muestras/premium/index.html?${new URLSearchParams({ ...resto, inv: quien, pases: n })}`;
+    $("[data-abrir-pase]").href = `muestras/${evento().carpeta}premium/index.html?${new URLSearchParams({ ...resto, inv: quien, pases: n })}`;
   }
   [invitado, lugares].forEach(c => c.addEventListener("input", pintarBoleto));
-
-  $("[data-hablar]").href = whatsapp("Hola, quiero información sobre las invitaciones digitales para mi boda.");
 
   /* La barra fija aparece cuando ya no se ve el botón principal */
   // (el margen de abajo cuenta como visible: solo importa si ya quedó arriba)
@@ -116,6 +170,8 @@
 
   const hoy = new Date();
   fecha.min = new Date(hoy - hoy.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  // Si el navegador recordó otra opción al volver atrás, se respeta
-  elegirPaquete($("[name=paquete]:checked").value);
+  // Si el navegador recordó otra opción al volver atrás, se respeta. El enlace (?evento=xv) manda.
+  estado.paquete = $("[name=paquete]:checked").value;
+  const pedido = new URLSearchParams(location.search).get("evento");
+  elegirEvento(Object.hasOwn(EVENTOS, pedido ?? "") ? pedido : $("[name=evento]:checked").value);
 })();

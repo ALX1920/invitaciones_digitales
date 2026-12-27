@@ -39,6 +39,13 @@ const ADORNOS = (() => {
   }
   const svg = (w, h, contenido, extra = "") => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" ${extra}>${contenido}</svg>`;
 
+  /* Estrella de siete picos, como la piñata */
+  const picos = (cx, cy, r1, r2) => Array.from({ length: 7 }, (_, i) => {
+    const a = i * 2 * Math.PI / 7 - Math.PI / 2, b = Math.PI / 7 * .82;
+    const p = (ang, radio) => `${r(cx + Math.cos(ang) * radio)} ${r(cy + Math.sin(ang) * radio)}`;
+    return `M${p(a - b, r1)}L${p(a, r2)}L${p(a + b, r1)}Z`;
+  }).join("");
+
   /* ---- Composiciones (data-adorno="nombre") ---- */
   const composiciones = {
     esquina: () => svg(260, 230,
@@ -51,6 +58,8 @@ const ADORNOS = (() => {
     olivo: () => svg(300, 60, rama([146, 34], [80, 46], [16, 20], 8, 22, 4) + rama([154, 34], [220, 46], [284, 20], 8, 22, 4)),
     ramita: () => svg(110, 150, rama([54, 148], [40, 80], [62, 14], 8, 36, 7)),
     laurel: () => svg(300, 190, rama([146, 180], [20, 170], [22, 24], 12, 28, 6) + rama([154, 180], [280, 170], [278, 24], 12, 28, 6)),
+    corona: () => svg(300, 130, `<g fill="none" stroke="var(--hoja)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M70 104L54 40L102 74L150 16L198 74L246 40L230 104Z"/><path d="M72 118H228M92 96Q150 84 208 96"/></g><g fill="var(--hoja)"><circle cx="54" cy="33" r="6"/><circle cx="150" cy="9" r="7"/><circle cx="246" cy="33" r="6"/><path d="M150 50l9 14-9 14-9-14zM106 78l6 9-6 9-6-9zM194 78l6 9-6 9-6-9z"/></g>`),
+    pinata: () => svg(300, 150, `<g fill="none" stroke="var(--hoja)" stroke-width="3" stroke-linejoin="round"><circle cx="150" cy="75" r="26"/><path d="${picos(150, 75, 30, 70)}"/></g><path fill="var(--hoja)" d="${picos(150, 75, 8, 18)}"/>`),
     remate: () => svg(160, 20, `<path class="tallo" d="M4 10H62M98 10H156"/><path class="hoja" d="M80 1L89 10L80 19L71 10Z"/><path class="hoja" d="M64 6.5L67.5 10L64 13.5L60.5 10ZM96 6.5L99.5 10L96 13.5L92.5 10Z"/>`)
   };
 
@@ -78,7 +87,7 @@ const ADORNOS = (() => {
     const t = (i + .5) / n, cy = y + 4 * 26 * t * (1 - t);
     return `<circle cx="${r(t * 200)}" cy="${r(cy + 5)}" r="3.4" ${f("e4")}/>`;
   }).join("");
-  const escenas = [
+  const bodas = [
     ["Arco de flores al atardecer", () => escena(
       `<circle cx="100" cy="98" r="40" ${f("e4")}/><path d="M0 128Q50 104 104 126T200 116V200H0Z" ${f("e2")}/><path d="M0 150Q70 130 130 150T200 146V200H0Z" ${f("e3")}/>
        <path d="M56 162V88a44 44 0 0 1 88 0V162" ${l("e5", 4)}/>
@@ -104,6 +113,29 @@ const ADORNOS = (() => {
       `<circle cx="100" cy="100" r="78" ${f("e2")} opacity=".45"/><path d="M48 128h104v36H48zM62 94h76v34H62zM76 62h48v32H76z" ${f("e4")}/><path d="M48 128h104M62 94h76M76 62h48" ${l("e5", 3)}/>
        <path d="M36 166h128M100 168v18M74 188h52" ${l("e3", 5)}/>${flor(100, 52, 17, 0)}${flor(72, 97, 12, 10)}${flor(134, 128, 14, 24)}${hoja(84, 98, 16, 5, 20)}${hoja(120, 130, 16, 5, 165)}${hoja(114, 50, 15, 5, -10)}${hoja(86, 50, 15, 5, 190)}`)]
   ];
+
+  /* Escenas propias de XV y posada. La piñata, el ponche y el farol llevan
+     colores fijos porque son de fiesta en cualquier paleta. */
+  const FIESTA = ["#d3262a", "#e8a21c", "#1d7a50", "#d6407f", "#2f62b8", "#ef7a1f", "#7a4bb5"];
+  const [arco, , brindis, parroquia, cena, pastel] = bodas;
+  const corona = ["Corona", () => escena(
+    `<circle cx="100" cy="100" r="74" ${f("e4")} opacity=".6"/><path d="M48 138L36 72L74 104L100 52L126 104L164 72L152 138Z" ${f("e5")}/><path d="M48 146H152V158H48Z" ${f("e3")}/>
+     <circle cx="36" cy="66" r="7" ${f("e3")}/><circle cx="100" cy="45" r="8" ${f("e3")}/><circle cx="164" cy="66" r="7" ${f("e3")}/>`)];
+  const pinata = ["Piñata", () => escena(
+    `<path d="M100 0V60" ${l("e5", 4)}/>${FIESTA.map((c, i) => `<path transform="rotate(${r(i * 360 / 7)} 100 104)" d="M82 74L100 22L118 74Z" fill="${c}"/>`).join("")}
+     <circle cx="100" cy="104" r="36" fill="${FIESTA[0]}"/><circle cx="100" cy="104" r="24" fill="${FIESTA[1]}"/><circle cx="100" cy="104" r="12" fill="#fff"/>`)];
+  const ponche = ["Ponche", () => escena(
+    `<path d="M52 82H140V134A32 32 0 0 1 108 166H84A32 32 0 0 1 52 134Z" fill="#a5522d"/><path d="M140 96H156A18 18 0 0 1 156 134H140" fill="none" stroke="#a5522d" stroke-width="11"/>
+     <ellipse cx="96" cy="82" rx="44" ry="13" fill="#d3262a"/><circle cx="82" cy="80" r="8" fill="#ffb21c"/><circle cx="106" cy="83" r="7" fill="#ffd15c"/><path d="M56 112H136" stroke="#ffd15c" stroke-width="6"/>
+     <path d="M78 56Q68 42 80 28M102 56Q92 40 104 24" ${l("e4", 5)}/>`)];
+  const farol = ["Farol", () => escena(
+    `<path d="M100 0V34" ${l("e3", 4)}/><circle cx="100" cy="104" r="72" fill="#ffd15c" opacity=".45"/><path d="M70 56H130L142 76H58ZM66 150H134V162H66Z" ${f("e3")}/><path d="M62 78H138L128 150H72Z" fill="#fff3c4"/>
+     <path d="M100 98Q118 122 100 140Q82 122 100 98Z" fill="#ef7a1f"/><path d="M62 78L72 150H128L138 78M100 78V96" ${l("e3", 5)}/>`)];
+  const escenas = {
+    boda: bodas,
+    xv: [arco, corona, brindis, parroquia, cena, ["Pastel", pastel[1]]],
+    posada: [pinata, ponche, brindis, parroquia, cena, farol]
+  };
 
   return { icono, composiciones, escenas };
 })();

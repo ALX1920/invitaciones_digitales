@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posada navideña · Muestra Medio</title>
+<!-- Lo que se ve al mandar el enlace por WhatsApp: cámbialo para cada cliente -->
+<meta name="description" content="Te invitamos a nuestra posada. Sábado, 18 de diciembre de 2027. Abre la invitación.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Posada de la familia Ramírez">
+<meta property="og:description" content="Sábado, 18 de diciembre de 2027. Abre la invitación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../comun/base.css">
+<style>
+/* ===================== DISEÑO MEDIO: jardín romántico ===================== */
+:root{
+  --letra:'Poppins',system-ui,sans-serif;
+  --letra-titulos:'Cormorant Garamond',Georgia,serif;--tam-titulos:2.25rem;
+  --letra-nombres:'Great Vibes',cursive;--tam-nombre:5.4rem;--tam-y:2.9rem;
+  --letra-numeros:'Cormorant Garamond',Georgia,serif;--peso-numeros:700;
+  --radio:18px;
+  --boton:color-mix(in srgb,var(--acento2) 82%,black);
+  --foco:var(--boton);--trazo:color-mix(in srgb,var(--acento) 65%,var(--claro));--punto:var(--acento);--campo:#fff;
+  /* flores y follaje */
+  /* el color de los pétalos va en cada paleta */
+  --centro:#e8b93c;--hoja:#2f7a4f;--hoja2:#5a9a63;--tallo:#2f7a4f;
+  /* escenas de la galería de ejemplo */
+  --e1:var(--hero2);--e2:color-mix(in srgb,var(--acento) 55%,var(--hero2));--e3:var(--acento2);--e4:var(--claro);--e5:#cfa858;
+}
+body{background:var(--fondo);color:#3b2418}
+.inv{background:var(--claro)}
+.sec h2,.dato h3{color:var(--fuerte)}
+.hero{min-height:min(100vh,820px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:170px 28px 170px;text-align:center;position:relative;background:linear-gradient(var(--hero1),var(--claro))}
+.hero .adorno{position:absolute;width:275px}
+.hero .arriba{top:26px;left:-16px;animation:mecer 9s ease-in-out infinite alternate;transform-origin:0 0}
+.hero .abajo{bottom:4px;right:-16px}
+.hero .abajo svg{transform:rotate(180deg)}
+@keyframes mecer{from{transform:rotate(-1.2deg)}to{transform:rotate(1.8deg)}}
+.hero .pre{font-size:1rem;color:var(--fuerte);position:relative}
+.nombres{color:var(--fuerte);line-height:.98;margin:10px 0 18px;position:relative}
+.nombres span{padding:.08em .16em}
+.nombres .y{color:var(--boton);line-height:.8}
+.hero .fecha{font-family:var(--letra-titulos);font-weight:600;font-size:1.4rem;color:var(--fuerte);position:relative;text-wrap:balance}
+.ramo{width:220px;margin:0 auto 14px}
+.reloj div{background:#fff;border:1px solid var(--borde)}
+.reloj b{color:var(--boton);font-size:2.3rem}
+.dato{background:#fff;border:1px solid var(--borde)}
+.dato .icono{color:var(--boton)}
+.btn{background:var(--boton);color:#fff}
+.btn.linea{background:none;color:var(--boton);border:1px solid currentColor}
+.tono{background:var(--hero1);transition:background .4s}
+.linea-tiempo b{color:var(--boton)}
+.musica{background:var(--boton);color:#fff}
+/* Posada en grande; arriba, quién invita */
+.nombres .y{padding-top:.25em}
+.quien{display:inline-block;overflow-wrap:anywhere}.quien::first-letter{text-transform:uppercase}
+</style>
+</head>
+<body>
+<button class="musica" type="button" data-musica aria-label="Música" aria-pressed="false"></button>
+
+<div class="inv">
+  <header class="hero">
+    <div class="arriba" data-adorno="esquina"></div>
+    <div class="abajo" data-adorno="esquina"></div>
+    <p class="pre"><span class="quien" data-novio1></span><br>te invita a su</p>
+    <h1 class="nombres"><span>Posada</span><span class="y">Navideña</span></h1>
+    <p class="fecha" data-fecha-texto></p>
+  </header>
+
+  <section class="sec rev">
+    <h2>Faltan</h2>
+    <p class="sub">para romper la piñata</p>
+    <div class="reloj" data-reloj></div>
+  </section>
+
+  <section class="sec junta rev">
+    <h2>Posada y piñata</h2>
+    <p class="sub">Hay ponche, tamales y dulces para todos</p>
+    <div class="dato"><i data-icono="musica"></i><h3>Pedimos posada</h3><p class="hora" data-ceremonia-hora></p><p data-ceremonia-lugar></p></div>
+    <div class="dato"><i data-icono="regalo"></i><h3>Piñata y cena</h3><p class="hora" data-recepcion-hora></p><p data-recepcion-lugar></p></div>
+    <a class="btn" data-mapa target="_blank" rel="noopener"><i data-icono="mapa"></i>Ver ubicación</a>
+    <p class="enlaces">Agregar al calendario: <a data-cal-google>Google</a> · <a data-cal-ics>iPhone</a></p>
+  </section>
+
+  <section class="sec tono rev">
+    <h2>Galería</h2>
+    <p class="sub">Aquí van las fotos de otras posadas</p>
+    <div class="galeria" data-galeria></div>
+  </section>
+
+  <section class="sec rev">
+    <div class="ramo" data-adorno="guirnalda"></div>
+    <h2>Itinerario</h2>
+    <p class="sub">Así será la noche</p>
+    <ol class="linea-tiempo" data-itinerario></ol>
+  </section>
+
+  <section class="sec junta rev">
+    <h2>Código de vestimenta</h2>
+    <p class="sub">Suéter navideño</p>
+    <p class="nota">Ven con los colores de la noche:</p>
+    <div class="colores"><i style="background:#c4262a"></i><i style="background:#1d6b45"></i><i style="background:#e8b93c"></i></div>
+  </section>
+
+  <section class="sec tono rev">
+    <h2>Confirma tu asistencia</h2>
+    <p class="sub">Por favor confirma antes del <span data-confirmar-antes></span></p>
+    <form class="form" data-rsvp>
+      <label for="nombre">Tu nombre</label>
+      <input id="nombre" name="nombre" required placeholder="Ej. Familia López" autocomplete="name">
+      <fieldset>
+        <legend>¿Asistirás?</legend>
+        <div class="opciones">
+          <label><input type="radio" name="asiste" value="si" checked> Sí, ahí estaré</label>
+          <label><input type="radio" name="asiste" value="no"> No podré</label>
+        </div>
+      </fieldset>
+      <div data-personas>
+        <label for="personas">¿Cuántas personas?</label>
+        <select id="personas" name="personas"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      </div>
+      <label for="mensaje">Mensaje (opcional)</label>
+      <textarea id="mensaje" name="mensaje" placeholder="Llevo buñuelos"></textarea>
+      <button class="btn" type="submit"><i data-icono="whatsapp"></i>Confirmar por WhatsApp</button>
+    </form>
+  </section>
+
+  <section class="sec rev">
+    <h2>Comparte</h2>
+    <p class="sub">Escanea el código para abrir esta invitación</p>
+    <div class="qr" data-qr-pagina></div>
+    <button class="btn linea" type="button" data-compartir><i data-icono="compartir"></i>Compartir</button>
+  </section>
+
+  <div class="creditos">Invitación por <a href="https://alejandromtz.dev">alejandromtz.dev</a></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN: cambia estos datos para cada cliente
+   ========================================================= */
+const CONFIG = {
+  // true = muestra con precio y selector de colores. En la invitación de un cliente va false.
+  muestra: true,
+  paquete: "Medio",
+  notaColores: "En tu invitación eliges los colores que quieras.",
+
+  evento: "posada",
+  // Quién invita: una familia, una empresa o un grupo
+  novios: ["la familia Ramírez"],
+  fecha: "2027-12-18T19:00:00-06:00",
+  duracionHoras: 5,
+  diasParaConfirmar: 10, // la fecha límite se calcula sola
+  ceremonia: { hora: "7:00 p.m.", lugar: "Casa de la familia Ramírez, León, Gto." },
+  recepcion: { hora: "8:00 p.m.", lugar: "Casa de la familia Ramírez, León, Gto." },
+  mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("León, Guanajuato"),
+  // A dónde llegan las confirmaciones (en la invitación de un cliente va SU número)
+  whatsappConfirmaciones: "524776404850",
+  // Música: ruta a un mp3 (ej. "cancion.mp3"). Vacío = melodía de demostración.
+  musica: "",
+  // Fotos: rutas a imágenes (ej. "fotos/1.jpg"). Vacío = ilustraciones de ejemplo.
+  fotos: [],
+  itinerario: [
+    ["7:00 p.m.", "Pedimos posada con velitas"],
+    ["7:30 p.m.", "Ponche y buñuelos"],
+    ["8:00 p.m.", "Rompemos la piñata"],
+    ["8:30 p.m.", "Tamales y cena"],
+    ["9:30 p.m.", "Intercambio de regalos"]
+  ],
+  // Color con el que se entrega: 0 es el primero de la lista de abajo
+  paleta: 0
+};
+const PALETAS = [
+  { nombre: "Nochebuena", muestra: ["#d3262a", "#ffdfc0"], vars: { fondo: "#efe2d2", hero1: "#fff1df", hero2: "#ffdfc0", hero3: "#e2463c", fuerte: "#1d5a3c", acento: "#d3262a", acento2: "#b01c22", borde: "#f1dcc2", claro: "#fffaf1", petalo1: "#b8151c", petalo2: "#dc2f2c", petalo3: "#f05a45" } },
+  { nombre: "Rosa mexicano", muestra: ["#e0308a", "#ffd3e6"], vars: { fondo: "#f4dfe8", hero1: "#ffeaf3", hero2: "#ffd3e6", hero3: "#f08cba", fuerte: "#7a1450", acento: "#e0308a", acento2: "#b51b6b", borde: "#f7d0e1", claro: "#fff9fc", petalo1: "#c81c74", petalo2: "#e8489a", petalo3: "#f98cc0" } },
+  { nombre: "Pino", muestra: ["#1f6b47", "#fff6e0"], vars: { fondo: "#dfe8dc", hero1: "#ecf5e8", hero2: "#d3e6cd", hero3: "#f7ecd0", fuerte: "#174a32", acento: "#2f8059", acento2: "#1f6b47", borde: "#d5e5cf", claro: "#fafdf7", petalo1: "#fbf1da", petalo2: "#f6e3b8", petalo3: "#e9c87a" } },
+  { nombre: "Dorado", muestra: ["#c08a2b", "#fbe7bd"], vars: { fondo: "#efe5cf", hero1: "#fdf3dc", hero2: "#fbe7bd", hero3: "#eccb85", fuerte: "#6b4310", acento: "#c08a2b", acento2: "#96661a", borde: "#f0dfb8", claro: "#fffbf2", petalo1: "#d99a2b", petalo2: "#edb84f", petalo3: "#f7d68c" } }
+];
+</script>
+<script src="../../comun/negocio.js"></script>
+<script src="../../comun/qrcode.js"></script>
+<script src="../../comun/adornos.js"></script>
+<script src="../../comun/invitacion.js"></script>
+</body>
+</html>
