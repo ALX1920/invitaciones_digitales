@@ -81,7 +81,7 @@
   $$("[data-precio]").forEach(el => { el.textContent = NEGOCIO.precios[el.dataset.precio]; });
 
   /* ---- Papel picado ---- */
-  const colores = ["#ffb937", "#ffd3e2", "#1c8071", "#f4682f", "#fff"];
+  const colores = ["#38bdf8", "#c4b5fd", "#22c55e", "#a855f7", "#e0f2fe"];
   // Cuatro tramos de cordel de 600 de ancho, con cinco hojas cada uno
   $("[data-picado]").innerHTML = Array.from({ length: 20 }, (_, i) => {
     const x = 5 + i * 120, t = ((x + 55) % 600) / 600, y = 1 + 2 * t * (1 - t) * 46;
@@ -189,7 +189,7 @@
     $("[data-boleto-novios]").textContent = novios;
     $("[data-boleto-nombre]").textContent = quien;
     $("[data-boleto-pases]").textContent = textoPases;
-    crearQR($("[data-boleto-qr]"), `PASE | ${novios} | ${quien} | ${textoPases}`, "#2c0d1c", "Código QR de ejemplo");
+    crearQR($("[data-boleto-qr]"), `PASE | ${novios} | ${quien} | ${textoPases}`, "#020617", "Código QR de ejemplo");
     const { color, ...resto } = datos();
     $("[data-abrir-pase]").href = `muestras/${evento().carpeta}premium/index.html?${new URLSearchParams({ ...resto, inv: quien, pases: n })}`;
   }
