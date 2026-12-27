@@ -1,0 +1,327 @@
+/* =========================================================
+   MOTOR DE LAS INVITACIONES
+   Lee CONFIG y PALETAS de cada index.html y llena la página.
+   No hace falta tocarlo para hacer una invitación nueva.
+   ========================================================= */
+(() => {
+  "use strict";
+  const $ = (sel, en = document) => en.querySelector(sel);
+  const $$ = (sel, en = document) => [...en.querySelectorAll(sel)];
+  const params = new URLSearchParams(location.search);
+  const ESTILO = document.documentElement;
+  const { icono, composiciones, escenas } = ADORNOS;
+
+  /* Una muestra lleva barra de precio, selector de colores y se puede
+     personalizar desde la portada. La de un cliente, nada de eso. */
+  const MUESTRA = CONFIG.muestra === true;
+  const VISTA = MUESTRA && params.has("vista");
+  ESTILO.classList.toggle("vista", VISTA);
+
+  const evento = { novios: [...CONFIG.novios], fecha: CONFIG.fecha };
+  let paletaActual = 0;
+
+  /* Crea un elemento con texto seguro (nunca interpreta HTML) */
+  function crear(etiqueta, props = {}, ...hijos) {
+    const el = Object.assign(document.createElement(etiqueta), props);
+    el.append(...hijos.filter(Boolean));
+    return el;
+  }
+  const llenar = (sel, valor) => $$(sel).forEach(el => { el.textContent = valor; });
+  const conMayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const enlaceWhatsApp = (numero, texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+  const limpiarNombre = t => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, 24);
+  const fechaLarga = (d, opciones) => d.toLocaleDateString("es-MX", { timeZone: "America/Mexico_City", ...opciones });
+  const titulo = () => evento.novios.join(" & ");
+  const cuando = () => new Date(evento.fecha);
+
+  /* ---- Adornos e iconos ---- */
+  $$("[data-adorno]").forEach(el => { el.classList.add("adorno"); el.innerHTML = composiciones[el.dataset.adorno]?.() ?? ""; });
+  $$("[data-icono]").forEach(el => { el.outerHTML = icono(el.dataset.icono); });
+
+  /* ---- Datos del evento ---- */
+  function pintarEvento() {
+    const fecha = cuando();
+    llenar("[data-novio1]", evento.novios[0]);
+    llenar("[data-novio2]", evento.novios[1]);
+    llenar("[data-titulo]", titulo());
+    llenar("[data-iniciales]", evento.novios.map(n => n.charAt(0).toUpperCase()).join("&"));
+    llenar("[data-fecha-texto]", conMayuscula(fechaLarga(fecha, { weekday: "long", day: "numeric", month: "long", year: "numeric" })));
+    llenar("[data-dia]", fechaLarga(fecha, { day: "numeric" }));
+    llenar("[data-dia-semana]", conMayuscula(fechaLarga(fecha, { weekday: "long" })));
+    llenar("[data-mes]", conMayuscula(fechaLarga(fecha, { month: "long" })));
+    llenar("[data-anio]", fechaLarga(fecha, { year: "numeric" }));
+    const limite = new Date(fecha - (CONFIG.diasParaConfirmar ?? 42) * 864e5);
+    llenar("[data-confirmar-antes]", fechaLarga(limite, { day: "numeric", month: "long" }));
+    prepararCalendario();
+    actualizarReloj();
+    ajustarNombres();
+    pintarQRPase();
+    actualizarPedido();
+  }
+
+  /* Achica la letra solo cuando un nombre largo no cabe */
+  function ajustarNombres() {
+    $$(".nombres").forEach(caja => {
+      caja.style.setProperty("--escala", 1);
+      const ancho = Math.max(...$$("span:not(.y)", caja).map(s => s.offsetWidth));
+      const cabe = caja.clientWidth * 0.98;
+      if (ancho > cabe && cabe > 0) caja.style.setProperty("--escala", Math.max(0.4, cabe / ancho).toFixed(3));
+    });
+  }
+  document.fonts?.ready.then(ajustarNombres);
+  addEventListener("resize", ajustarNombres);
+
+  llenar("[data-ceremonia-hora]", CONFIG.ceremonia.hora);
+  llenar("[data-ceremonia-lugar]", CONFIG.ceremonia.lugar);
+  llenar("[data-recepcion-hora]", CONFIG.recepcion.hora);
+  llenar("[data-recepcion-lugar]", CONFIG.recepcion.lugar);
+  $$("[data-mapa]").forEach(a => { a.href = CONFIG.mapa; });
+
+  /* ---- Cuenta regresiva ---- */
+  const relojes = $$("[data-reloj]");
+  const armarReloj = r => r.replaceChildren(...["Días", "Horas", "Min", "Seg"].map(t =>
+    crear("div", {}, crear("b"), crear("small", { textContent: t }))));
+  function actualizarReloj() {
+    let resta = cuando() - Date.now();
+    if (resta <= 0) {
+      const mensaje = resta > -864e5 ? "¡Hoy es el gran día!" : "Gracias por celebrar con nosotros";
+      relojes.forEach(r => { if (r.textContent !== mensaje) r.replaceChildren(crear("p", { textContent: mensaje })); });
+      return;
+    }
+    const valores = [864e5, 36e5, 6e4, 1e3].map(u => { const n = Math.floor(resta / u); resta %= u; return String(n).padStart(2, "0"); });
+    relojes.forEach(r => {
+      if (!$("b", r)) armarReloj(r);
+      $$("b", r).forEach((b, i) => { if (b.textContent !== valores[i]) b.textContent = valores[i]; });
+    });
+  }
+  setInterval(actualizarReloj, 1000);
+
+  /* ---- Agregar al calendario (Google y archivo .ics para iPhone/Outlook) ---- */
+  let urlIcs = "";
+  function prepararCalendario() {
+    if (!$("[data-cal-google], [data-cal-ics]")) return;
+    const inicio = cuando(), fin = new Date(+inicio + (CONFIG.duracionHoras ?? 8) * 36e5);
+    const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+    const nombre = "Boda de " + titulo();
+    const detalle = `Ceremonia: ${CONFIG.ceremonia.hora}, ${CONFIG.ceremonia.lugar}\nRecepción: ${CONFIG.recepcion.hora}, ${CONFIG.recepcion.lugar}`;
+    const google = "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+      action: "TEMPLATE", text: nombre, dates: `${utc(inicio)}/${utc(fin)}`, details: detalle, location: CONFIG.ceremonia.lugar });
+    $$("[data-cal-google]").forEach(a => { a.href = google; a.target = "_blank"; a.rel = "noopener"; });
+    const escapar = t => t.replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Invitaciones Digitales//ES", "BEGIN:VEVENT",
+      `UID:${utc(inicio)}-boda@invitaciones`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(inicio)}`, `DTEND:${utc(fin)}`,
+      `SUMMARY:${escapar(nombre)}`, `DESCRIPTION:${escapar(detalle)}`, `LOCATION:${escapar(CONFIG.ceremonia.lugar)}`,
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    if (urlIcs) URL.revokeObjectURL(urlIcs);
+    urlIcs = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    $$("[data-cal-ics]").forEach(a => { a.href = urlIcs; a.download = "boda.ics"; });
+  }
+
+  /* ---- Códigos QR ---- */
+  const estaPagina = location.href.split(/[?#]/)[0];
+  $$("[data-qr-pagina]").forEach(el => crearQR(el, estaPagina, "#1d1418", "Código QR que abre esta invitación"));
+  $$("[data-compartir]").forEach(b => b.addEventListener("click", async () => {
+    const texto = `Están invitados a la boda de ${titulo()}`;
+    if (navigator.share) { try { await navigator.share({ title: titulo(), text: texto, url: estaPagina }); } catch { /* la persona canceló */ } }
+    else window.open("https://wa.me/?text=" + encodeURIComponent(`${texto}: ${estaPagina}`), "_blank");
+  }));
+
+  /* ---- Galería ---- */
+  $$("[data-galeria]").forEach(galeria => {
+    const fotos = CONFIG.fotos?.length
+      ? CONFIG.fotos.map((ruta, i) => ({ nombre: `Foto ${i + 1}`, crear: () => crear("img", { src: ruta, alt: `Foto ${i + 1} de ${titulo()}`, loading: "lazy" }) }))
+      : escenas.map(([nombre, dibujar]) => ({ nombre, crear: () => { const c = crear("div"); c.innerHTML = dibujar(); return c.firstElementChild; } }));
+    const marco = crear("div");
+    const cerrar = crear("form", { method: "dialog" }, crear("button", { textContent: "Cerrar" }));
+    const visor = crear("dialog", { className: "visor" }, marco, cerrar);
+    visor.addEventListener("click", e => { if (e.target === visor) visor.close(); });
+    galeria.after(visor);
+    galeria.replaceChildren(...fotos.map(foto => {
+      const b = crear("button", { type: "button", ariaLabel: "Ampliar: " + foto.nombre }, foto.crear());
+      b.addEventListener("click", () => { marco.replaceChildren(foto.crear()); visor.setAttribute("aria-label", foto.nombre); visor.showModal(); });
+      return b;
+    }));
+  });
+
+  /* ---- Itinerario ---- */
+  $$("[data-itinerario]").forEach(lista => lista.replaceChildren(...CONFIG.itinerario.map(([hora, que]) =>
+    crear("li", {}, crear("b", { textContent: hora }), que))));
+
+  /* ---- Mesa de regalos ---- */
+  $$("[data-regalos]").forEach(caja => caja.replaceChildren(...CONFIG.regalos.map(g => {
+    let accion = null;
+    if (g.enlace) accion = crear("a", { className: "mini", href: g.enlace, target: "_blank", rel: "noopener", textContent: "Ver" });
+    else if (g.copiar) {
+      accion = crear("button", { className: "mini", type: "button", textContent: "Copiar", ariaLabel: "Copiar número de " + g.nombre });
+      accion.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(g.copiar); accion.textContent = "Copiado"; }
+        catch { accion.textContent = g.copiar; }
+        setTimeout(() => { accion.textContent = "Copiar"; }, 2500);
+      });
+    }
+    const el = crear("div", { className: "regalo" }, crear("div", {}, crear("b", { textContent: g.nombre }), crear("small", { textContent: g.detalle })), accion);
+    el.insertAdjacentHTML("afterbegin", icono(g.icono));
+    return el;
+  })));
+
+  /* ---- Confirmación de asistencia por WhatsApp ---- */
+  $$("[data-rsvp]").forEach(form => {
+    const personas = $("[data-personas]", form);
+    form.addEventListener("change", () => { if (personas) personas.hidden = form.elements.asiste.value === "no"; });
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const d = new FormData(form), nombre = d.get("nombre").trim(), n = Number(d.get("personas"));
+      let texto = d.get("asiste") === "si"
+        ? `¡Hola! Soy ${nombre} y confirmo mi asistencia a la boda de ${titulo()}. ${n === 1 ? "Asistirá 1 persona." : `Seremos ${n} personas.`}`
+        : `¡Hola! Soy ${nombre}. Lamentablemente no podré asistir a la boda de ${titulo()}.`;
+      if (d.get("mensaje").trim()) texto += `\nMensaje: ${d.get("mensaje").trim()}`;
+      const url = enlaceWhatsApp(CONFIG.whatsappConfirmaciones, texto);
+      if (!window.open(url, "_blank")) location.href = url; // algunos navegadores bloquean la pestaña nueva
+    });
+  });
+
+  /* ---- Pase con nombre: el enlace lleva ?inv=Familia Pérez&pases=4 ---- */
+  let pintarQRPase = () => {};
+  if (CONFIG.invitadoDemo) {
+    const invitado = (params.get("inv") || CONFIG.invitadoDemo).slice(0, 60);
+    const pases = Math.min(20, Math.max(1, parseInt(params.get("pases"), 10) || CONFIG.pasesDemo));
+    const textoPases = pases === 1 ? "1 pase" : pases + " pases";
+    llenar("[data-invitado]", invitado);
+    llenar("[data-pases]", textoPases);
+    llenar("[data-pases-reservados]", textoPases + (pases === 1 ? " reservado" : " reservados"));
+    $$("[data-invitado-input]").forEach(i => { i.value = invitado; });
+    $$("[data-select-pases]").forEach(s => s.replaceChildren(...Array.from({ length: pases }, (_, i) =>
+      crear("option", { textContent: i + 1, selected: i + 1 === pases }))));
+    pintarQRPase = () => $$("[data-qr-pase]").forEach(el => crearQR(el, `PASE | ${titulo()} | ${invitado} | ${textoPases}`, "#1a1a1a", "Código QR del pase"));
+  }
+
+  /* ---- Música (sin mp3 suena una cajita musical de demostración) ---- */
+  let audio = null, ctx = null, timer = 0, sonando = false, compas = 0;
+  const acordes = [[261.6, 329.6, 392.0, 523.3], [196.0, 246.9, 293.7, 392.0], [220.0, 261.6, 329.6, 440.0], [174.6, 220.0, 261.6, 349.2]];
+  function nota(frecuencia, t) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = frecuencia;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.7);
+  }
+  function tocarCompas() {
+    const t = ctx.currentTime + 0.05, a = acordes[compas++ % acordes.length];
+    [0, 1, 2, 3, 2, 1].forEach((n, k) => nota(a[n] * 2, t + k * 0.33));
+    nota(a[0] / 2, t);
+    timer = setTimeout(tocarCompas, 2000);
+  }
+  function marcarMusica(si) {
+    sonando = si;
+    $$("[data-musica]").forEach(b => { b.classList.toggle("sonando", si); b.setAttribute("aria-pressed", si); });
+  }
+  function iniciarMusica() {
+    if (sonando || !$("[data-musica]")) return;
+    marcarMusica(true);
+    if (CONFIG.musica) {
+      audio ??= Object.assign(new Audio(CONFIG.musica), { loop: true });
+      audio.play().catch(() => marcarMusica(false));
+    } else {
+      ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+      ctx.resume(); tocarCompas();
+    }
+  }
+  function pararMusica() { audio?.pause(); clearTimeout(timer); marcarMusica(false); }
+  $$("[data-musica]").forEach(b => { b.innerHTML = icono("musica"); b.addEventListener("click", () => sonando ? pararMusica() : iniciarMusica()); });
+  // Se calla al cambiar de app (por ejemplo, al irse a WhatsApp) y vuelve al regresar
+  let seguir = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { seguir = sonando; if (sonando) pararMusica(); }
+    else if (seguir) { seguir = false; iniciarMusica(); }
+  });
+
+  /* ---- Sobre animado y pétalos ---- */
+  const sobre = $("[data-sobre]");
+  if (sobre) {
+    const contenido = $(".inv");
+    contenido.inert = true;
+    document.body.style.overflow = "hidden";
+    $$("[data-abrir]").forEach(b => b.addEventListener("click", () => {
+      if (sobre.classList.contains("abierto")) return;
+      sobre.classList.add("abierto");
+      sobre.inert = true;
+      contenido.inert = false;
+      document.body.style.overflow = "";
+      if (!VISTA) iniciarMusica(); // en la portada no arranca sola
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(lanzarPetalos, 1500);
+    }));
+  }
+  function lanzarPetalos() {
+    let cuenta = 0;
+    const intervalo = setInterval(() => {
+      if (++cuenta >= 45) clearInterval(intervalo);
+      const p = crear("div", { className: "petalo" });
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.setProperty("--x", Math.random() * 160 - 80 + "px");
+      p.style.animationDuration = 5 + Math.random() * 4 + "s";
+      p.addEventListener("animationend", () => p.remove());
+      document.body.append(p);
+    }, 280);
+  }
+
+  /* ---- Colores ---- */
+  function aplicarPaleta(i) {
+    if (!PALETAS[i]) return;
+    paletaActual = i;
+    Object.entries(PALETAS[i].vars).forEach(([k, v]) => ESTILO.style.setProperty("--" + k, v));
+    $$(".paleta .ops button").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    actualizarPedido();
+  }
+
+  /* ---- Controles de muestra: precio, pedir y elegir color ---- */
+  let actualizarPedido = () => {};
+  if (MUESTRA) {
+    const precio = NEGOCIO.precios[CONFIG.paquete];
+    const pedir = crear("a", { className: "pedir", textContent: "La quiero", target: "_blank", rel: "noopener" });
+    const volver = crear("a", { href: "../../index.html#paquetes", textContent: `${CONFIG.paquete} ${precio}`, title: "Ver todos los paquetes" });
+    actualizarPedido = () => {
+      const propia = titulo() !== CONFIG.novios.join(" & ");
+      pedir.href = enlaceWhatsApp(NEGOCIO.whatsapp,
+        `Hola, me interesa el paquete ${CONFIG.paquete} (${precio}) de invitaciones digitales, en color ${PALETAS[paletaActual].nombre}.` +
+        (propia ? ` Es para ${titulo()}, el ${fechaLarga(cuando(), { day: "numeric", month: "long", year: "numeric" })}.` : ""));
+    };
+    const ops = crear("div", { className: "ops" }, ...PALETAS.map((p, i) => {
+      const muestra = crear("i");
+      muestra.style.background = `linear-gradient(135deg,${p.muestra[0]} 50%,${p.muestra[1]} 50%)`;
+      const b = crear("button", { type: "button" }, muestra, p.nombre);
+      b.addEventListener("click", () => aplicarPaleta(i));
+      return b;
+    }));
+    const panel = crear("div", { className: "paleta" }, crear("p", { textContent: "Elige los colores" }), ops, crear("small", { textContent: CONFIG.notaColores }));
+    const abrir = crear("button", { className: "paleta-btn", type: "button", ariaLabel: "Cambiar colores", ariaExpanded: "false" });
+    abrir.innerHTML = icono("colores");
+    const alternar = si => { panel.classList.toggle("abierta", si); abrir.setAttribute("aria-expanded", si); };
+    abrir.addEventListener("click", e => { e.stopPropagation(); alternar(!panel.classList.contains("abierta")); });
+    document.addEventListener("click", e => { if (!panel.contains(e.target)) alternar(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") alternar(false); });
+    $(".inv").before(crear("div", { className: "banner" }, volver, pedir), abrir, panel);
+
+    /* La portada manda nombres, fecha y color; aquí se validan y se pintan */
+    const personalizar = ({ n1, n2, fecha, color }) => {
+      evento.novios = [limpiarNombre(n1) || CONFIG.novios[0], limpiarNombre(n2) || CONFIG.novios[1]];
+      const hora = CONFIG.fecha.slice(10);
+      evento.fecha = /^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "") && !isNaN(new Date(fecha + hora)) ? fecha + hora : CONFIG.fecha;
+      pintarEvento();
+      if (color != null && color !== "") aplicarPaleta(Number(color));
+    };
+    aplicarPaleta(0);
+    personalizar(Object.fromEntries(params));
+    if (VISTA && window.parent !== window) {
+      addEventListener("message", e => { if (e.source === window.parent && e.data?.tipo === "personalizar") personalizar(e.data); });
+      window.parent.postMessage({ tipo: "lista", paletas: PALETAS.map(({ nombre, muestra }) => ({ nombre, muestra })) }, "*");
+    }
+  } else {
+    aplicarPaleta(CONFIG.paleta ?? 0);
+    pintarEvento();
+  }
+
+  /* ---- Aparecer al hacer scroll ---- */
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("ver"); obs.unobserve(e.target); } }), { threshold: 0.08 });
+  $$(".rev").forEach(el => obs.observe(el));
+})();

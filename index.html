@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitaciones digitales para bodas | Véanla con sus nombres</title>
+<meta name="description" content="Escriban sus nombres y vean su invitación de boda digital antes de pedirla. Cuenta regresiva, mapa, galería, confirmación por WhatsApp y pases con nombre.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vean su invitación de boda antes de pedirla">
+<meta property="og:description" content="Escriban sus nombres, elijan el color y mírenla en el celular.">
+<meta name="theme-color" content="#a30f50">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a30f50'/%3E%3Cpath d='M6 10h20v13H6zM6 10l10 8 10-8' fill='none' stroke='%23ffb937' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sitio/portada.css">
+</head>
+<body>
+<header class="hero">
+  <svg class="picado" viewBox="0 0 2400 168" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <defs>
+      <mask id="corte" maskUnits="userSpaceOnUse" x="0" y="0" width="110" height="140">
+        <path fill="#fff" d="M0 0H110V118q-9.17 20-18.33 0q-9.17 20-18.33 0q-9.17 20-18.34 0q-9.17 20-18.33 0q-9.17 20-18.33 0q-9.17 20-18.34 0Z"/>
+        <g fill="#000">
+          <path d="M55 84C28 64 32 40 46 40q7 0 9 9q2-9 9-9c14 0 18 24-9 44Z"/>
+          <path d="M14 14h12l-6 9zM34 14h12l-6 9zM64 14h12l-6 9zM84 14h12l-6 9z"/>
+          <path d="M18 46q9 9 0 18q-9-9 0-18zM92 46q9 9 0 18q-9-9 0-18zM18 72q9 9 0 18q-9-9 0-18zM92 72q9 9 0 18q-9-9 0-18z"/>
+          <circle cx="55" cy="30" r="3.5"/><circle cx="36" cy="96" r="5"/><circle cx="55" cy="101" r="5"/><circle cx="74" cy="96" r="5"/>
+          <circle cx="9" cy="114" r="3.5"/><circle cx="27.5" cy="114" r="3.5"/><circle cx="46" cy="114" r="3.5"/><circle cx="64" cy="114" r="3.5"/><circle cx="82.5" cy="114" r="3.5"/><circle cx="101" cy="114" r="3.5"/>
+        </g>
+      </mask>
+      <g id="hoja"><rect width="110" height="140" fill="currentColor" mask="url(#corte)"/></g>
+    </defs>
+    <path d="M0 1Q300 47 600 1Q900 47 1200 1Q1500 47 1800 1Q2100 47 2400 1" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    <g data-picado></g>
+  </svg>
+
+  <nav class="barra" aria-label="Principal">
+    <a class="marca" href="#inicio">Invitaciones Digitales</a>
+    <div><a href="#paquetes">Paquetes</a><a href="#preguntas">Preguntas</a></div>
+  </nav>
+
+  <div class="escenario" id="inicio">
+    <div class="intro">
+      <h1>Vean su invitación de boda antes de pedirla</h1>
+      <p>Escriban sus nombres y la fecha. El celular les muestra lo que van a abrir sus invitados.</p>
+      <div class="campos">
+        <div class="campo"><label for="n1">Sus nombres</label>
+          <div class="par"><input id="n1" maxlength="24" placeholder="Ana" autocomplete="off"><span aria-hidden="true">&amp;</span><input id="n2" maxlength="24" placeholder="Marco" autocomplete="off" aria-label="Segundo nombre"></div></div>
+        <div class="campo fecha"><label for="fecha">Fecha de la boda</label><input id="fecha" type="date"></div>
+      </div>
+    </div>
+
+    <div class="celular">
+      <div class="pantalla"><iframe title="Vista previa de su invitación" data-vista></iframe></div>
+    </div>
+
+    <div class="elegir">
+      <fieldset class="paquetes"><legend>Paquete</legend>
+        <div class="tres">
+          <label><input type="radio" name="paquete" value="Básico"><span>Básico <b data-precio="Básico"></b></span></label>
+          <label><input type="radio" name="paquete" value="Medio" checked><span>Medio <b data-precio="Medio"></b></span></label>
+          <label><input type="radio" name="paquete" value="Premium"><span>Premium <b data-precio="Premium"></b></span></label>
+        </div>
+      </fieldset>
+      <fieldset class="tonos"><legend>Color: <span data-color></span></legend><div data-tonos></div></fieldset>
+      <div class="acciones">
+        <a class="btn principal" data-pedir-esta target="_blank" rel="noopener">Pedir esta por WhatsApp</a>
+        <a class="btn" data-completa target="_blank">Verla completa</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="bloque" id="paquetes">
+    <h2>Qué trae cada paquete</h2>
+    <table>
+      <thead><tr><td></td>
+        <th scope="col">Básico<b data-precio="Básico"></b></th>
+        <th scope="col">Medio<b data-precio="Medio"></b></th>
+        <th scope="col">Premium<b data-precio="Premium"></b></th></tr></thead>
+      <tbody data-comparativa></tbody>
+      <tfoot><tr><td></td>
+        <td><button class="btn" type="button" data-probar="Básico">Probar</button></td>
+        <td><button class="btn" type="button" data-probar="Medio">Probar</button></td>
+        <td><button class="btn" type="button" data-probar="Premium">Probar</button></td></tr></tfoot>
+    </table>
+  </section>
+
+  <section class="pases">
+    <div class="bloque">
+      <div>
+        <h2>Cada familia abre un sobre con su nombre</h2>
+        <p>En el paquete Premium, cada invitado recibe su propio enlace con los lugares que le apartaron y un código QR para la entrada. Pruébenlo con alguien de su lista.</p>
+        <div class="campos">
+          <div class="campo"><label for="invitado">Invitado o familia</label><input id="invitado" maxlength="40" placeholder="Familia Pérez" autocomplete="off"></div>
+          <div class="campo corto"><label for="lugares">Pases</label><select id="lugares"></select></div>
+        </div>
+        <a class="btn claro" data-abrir-pase target="_blank">Abrir su invitación</a>
+      </div>
+      <div class="boleto">
+        <div class="datos"><p>Boda de <span data-boleto-novios></span></p><p class="quien" data-boleto-nombre></p><p class="cuantos" data-boleto-pases></p></div>
+        <div class="codigo" data-boleto-qr></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque pasos">
+    <h2>Cómo se pide</h2>
+    <ol>
+      <li><h3>Elijan paquete y color</h3><p>Con la vista previa de arriba. Al tocar “Pedir” se abre WhatsApp con su elección ya escrita.</p></li>
+      <li><h3>Manden los datos</h3><p>Lugares, horarios y, según el paquete, sus fotos, su canción y la lista de invitados.</p></li>
+      <li><h3>Compartan el enlace</h3><p>Reciben un enlace listo para mandar por WhatsApp o por donde prefieran.</p></li>
+    </ol>
+  </section>
+
+  <section class="bloque preguntas" id="preguntas">
+    <h2>Preguntas frecuentes</h2>
+    <div>
+      <details><summary>¿Mis invitados tienen que descargar algo?</summary><p>No. La invitación es un enlace que se abre en el navegador de cualquier celular o computadora.</p></details>
+      <details><summary>¿Cómo me llegan las confirmaciones?</summary><p>El invitado llena un formulario corto y se abre su WhatsApp con el mensaje escrito para el número que ustedes elijan. Está en los paquetes Medio y Premium.</p></details>
+      <details><summary>¿Puedo usar otros colores?</summary><p>Sí. Los de la vista previa son ejemplos, en su invitación eligen los que quieran. En Premium, además, el diseño completo se hace a su gusto.</p></details>
+      <details><summary>¿Puedo poner nuestra canción?</summary><p>Sí, en Medio y Premium. La música tiene su botón para prenderla o apagarla cuando el invitado quiera.</p></details>
+      <details><summary>¿Las muestras llevan fotos de verdad?</summary><p>Las muestras usan ilustraciones para apartar el lugar. En su invitación van sus fotos, y se pueden ampliar al tocarlas.</p></details>
+    </div>
+  </section>
+
+  <section class="cierre">
+    <h2>¿Tienen fecha? Platíquennos de su boda</h2>
+    <a class="btn principal" data-hablar target="_blank" rel="noopener">Escribir por WhatsApp</a>
+  </section>
+</main>
+
+<footer>Hecho por <a href="https://alejandromtz.dev">alejandromtz.dev</a></footer>
+
+<div class="fija"><span><b data-fija-paquete></b> <span data-fija-precio></span></span><a class="btn principal" data-pedir-esta target="_blank" rel="noopener">Pedir por WhatsApp</a></div>
+
+<script src="comun/negocio.js"></script>
+<script src="comun/qrcode.js"></script>
+<script src="sitio/portada.js"></script>
+</body>
+</html>
