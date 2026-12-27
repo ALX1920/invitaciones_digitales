@@ -127,7 +127,7 @@ La portada abre en el evento que diga el enlace. Úsalos en la publicación de c
 | Graduación | `https://invitaciones-digitales-mx.pages.dev/?evento=graduacion` |
 | Posada | `https://invitaciones-digitales-mx.pages.dev/?evento=posada` |
 
-Los textos, los datos de ejemplo y la carpeta de muestras de cada evento están en `sitio/portada.js`, en `EVENTOS`. Los textos que usa la invitación están en `comun/invitacion.js`, en `TIPOS`.
+Los textos, los datos de ejemplo y la carpeta de muestras de cada evento están en `sitio/portada.js`, en `EVENTOS`. Ahí mismo, `recomendado` dice qué paquete lleva la etiqueta "Recomendado" en cada evento. Los textos que usa la invitación están en `comun/invitacion.js`, en `TIPOS`.
 
 ## La página publicada
 

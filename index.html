@@ -76,9 +76,9 @@
     <div class="elegir">
       <fieldset class="paquetes"><legend>Paquete</legend>
         <div class="tres">
-          <label><input type="radio" name="paquete" value="Básico"><span>Básico <b data-precio="Básico"></b></span></label>
-          <label><input type="radio" name="paquete" value="Medio" checked><span>Medio <b data-precio="Medio"></b></span></label>
-          <label><input type="radio" name="paquete" value="Premium"><span>Premium <b data-precio="Premium"></b></span></label>
+          <label><input type="radio" name="paquete" value="Básico"><span>Básico <b data-precio="Básico"></b></span><em class="reco" data-reco="Básico" hidden>Recomendado</em></label>
+          <label><input type="radio" name="paquete" value="Medio" checked><span>Medio <b data-precio="Medio"></b></span><em class="reco" data-reco="Medio" hidden>Recomendado</em></label>
+          <label><input type="radio" name="paquete" value="Premium"><span>Premium <b data-precio="Premium"></b></span><em class="reco" data-reco="Premium" hidden>Recomendado</em></label>
         </div>
       </fieldset>
       <fieldset class="tonos"><legend>Color: <span data-color></span></legend><div data-tonos></div></fieldset>
@@ -96,9 +96,9 @@
     <h2>Qué trae cada paquete</h2>
     <table>
       <thead><tr><td></td>
-        <th scope="col">Básico<b data-precio="Básico"></b></th>
-        <th scope="col">Medio<b data-precio="Medio"></b></th>
-        <th scope="col">Premium<b data-precio="Premium"></b></th></tr></thead>
+        <th scope="col"><em class="reco" data-reco="Básico" hidden>Recomendado</em>Básico<b data-precio="Básico"></b></th>
+        <th scope="col"><em class="reco" data-reco="Medio" hidden>Recomendado</em>Medio<b data-precio="Medio"></b></th>
+        <th scope="col"><em class="reco" data-reco="Premium" hidden>Recomendado</em>Premium<b data-precio="Premium"></b></th></tr></thead>
       <tbody data-comparativa></tbody>
       <tfoot><tr><td></td>
         <td><button class="btn" type="button" data-probar="Básico">Probar</button></td>
