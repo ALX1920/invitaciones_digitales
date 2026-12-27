@@ -1,4 +1,8 @@
 # Datos de clientes: nombres, domicilios y teléfonos. No se suben a GitHub.
 clientes/
 
+# Se quedan solo en la computadora
+videos/
+RESUMEN.md
+
 .DS_Store

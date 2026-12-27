@@ -2,13 +2,16 @@
 
 Portada de venta y 21 muestras de invitación: boda, XV años, cumpleaños, bautizo, baby shower, graduación y posada, cada una en Básico, Medio y Premium. Es HTML, CSS y JavaScript sin instalación: se sube la carpeta completa a cualquier hosting.
 
+## Carpetas
+
 | Carpeta | Qué hay |
 | --- | --- |
 | `index.html` y `sitio/` | La portada: elección del evento, vista previa con los nombres del cliente, comparativa y pedido por WhatsApp |
 | `terminos.html`, `privacidad.html` | Términos y condiciones y aviso de privacidad. Sus estilos están en `sitio/legal.css` |
 | `404.html` | Lo que se ve si el enlace no existe |
 | `muestras/` | `basico`, `medio` y `premium` son de boda. Las demás llevan el evento delante (`xv-`, `cumple-`, `bautizo-`, `baby-`, `graduacion-` o `posada-`), por ejemplo `xv-medio`. Cada una tiene su diseño y su `CONFIG` |
-| `comun/` | Lo que comparten todas: motor, estilos base, flores e iconos, QR |
+| `comun/` | Lo que comparten todas: motor, estilos base, flores e iconos, decoraciones, melodías, QR y datos del negocio |
+| `videos/` | Videos para redes. **No se sube a GitHub** |
 | `clientes/` | Una carpeta por cada invitación vendida. **No se sube a GitHub** (ver "Datos de los clientes") |
 
 ## Cambiar precios o teléfono
@@ -49,7 +52,7 @@ Los textos se basan en la Ley Federal de Protección al Consumidor (artículos 7
    - `whatsappConfirmaciones` lleva el número **del cliente**: 52 y 10 dígitos, sin espacios.
    - `paleta` es el color elegido: 0 es el primero de `PALETAS`. En Premium, si pidió "a mi gusto (#1f8a8a)", escribe ese código entre comillas: `paleta: "#1f8a8a"`.
    - `decoracion` es la decoración elegida (Medio y Premium): 0 es la primera de su evento. La lista está abajo, en "Decoraciones".
-   - `sonido` es la melodía elegida: 0 es la primera de su evento. Si mandan su propia canción, va en `musica` y `sonido` no se usa.
+   - `sonido` es la melodía elegida: 0 es la primera de su evento. Si mandan una canción propia o con permiso, va en `musica` y `sonido` no se usa. Las comerciales no se pueden usar: tienen derechos de autor.
    - Pon las fotos en `fotos/` y la canción en la misma carpeta, y escribe sus rutas en `fotos` y `musica`.
 3. Arriba, en `<head>`, cambia el título y las líneas `description` y `og:`. Es lo que se ve al mandar el enlace por WhatsApp.
 4. En la galería, cambia el texto que empieza con "Aquí van" (paquete Medio).
@@ -71,7 +74,7 @@ Los textos se basan en la Ley Federal de Protección al Consumidor (artículos 7
 | `decoracion` | Medio y Premium | Posición de la decoración, empezando en 0 |
 | `diasParaConfirmar` | Medio, Premium | Días antes del evento para la fecha límite de confirmación |
 | `whatsappConfirmaciones` | Medio, Premium | Número que recibe las confirmaciones |
-| `musica` | Medio, Premium | Ruta del mp3 del cliente. Vacío: suena la melodía de `sonido` |
+| `musica` | Medio, Premium | Ruta de un mp3 propio o con permiso. Vacío: suena la melodía de `sonido` |
 | `sonido` | Medio, Premium | Posición de la melodía, empezando en 0 |
 | `fotos` | Medio, Premium | Lista de rutas. Vacía: salen ilustraciones. Con 6 fotos la cuadrícula queda completa |
 | `itinerario` | Medio, Premium | Lista de `["hora", "actividad"]` |
