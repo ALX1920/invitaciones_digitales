@@ -191,7 +191,7 @@
     ["Galería de fotos", false, true, true],
     ["Itinerario", false, true, true],
     ["Código de vestimenta", false, true, true],
-    ["Música de fondo", false, "4 melodías o su canción", "4 melodías o su canción"],
+    ["Música de fondo", false, "4 melodías a elegir", "4 melodías a elegir"],
     ["Confirmación por WhatsApp", false, true, true],
     ["Sobre que se abre", false, false, true],
     ["Pase con nombre por invitado", false, false, true],
