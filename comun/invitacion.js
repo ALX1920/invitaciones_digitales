@@ -52,6 +52,23 @@
   $$("[data-adorno]").forEach(el => { el.classList.add("adorno"); el.innerHTML = composiciones[el.dataset.adorno]?.() ?? ""; });
   $$("[data-icono]").forEach(el => { el.outerHTML = icono(el.dataset.icono); });
 
+  /* ---- Decoración: Medio y Premium tienen varias (decoraciones.js) ---- */
+  const DECOS = typeof DECORACIONES === "undefined" ? [] : DECORACIONES[CONFIG.paquete]?.[CLAVE] ?? [];
+  let decoActual = 0;
+  function aplicarDecoracion(i) {
+    const d = DECOS[i];
+    if (!d || i === decoActual) return;
+    decoActual = i;
+    const pintar = (sel, dibujo) => $$(sel).forEach(el => { el.innerHTML = typeof dibujo === "string" ? composiciones[dibujo]() : dibujo(); });
+    if (d.motivo) { pintar(".marco .olivo", d.motivo); pintar('[data-adorno="remate"]', d.remate); }
+    else {
+      pintar(".hero .arriba", d.arriba); pintar(".hero .abajo", d.abajo); pintar(".ramo", d.ramo);
+      $$(".hero .abajo svg").forEach(s => { s.style.transform = d.recto ? "none" : "rotate(180deg)"; });
+    }
+    $$(".paleta .decos button").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    actualizarPedido();
+  }
+
   /* ---- Datos del evento ---- */
   function pintarEvento() {
     const fecha = cuando();
@@ -290,13 +307,30 @@
   }
 
   /* ---- Colores ---- */
-  function aplicarPaleta(i) {
-    if (!PALETAS[i]) return;
-    paletaActual = i;
-    Object.entries(PALETAS[i].vars).forEach(([k, v]) => ESTILO.style.setProperty("--" + k, v));
+  /* Premium acepta cualquier tono. Si es muy claro se oscurece lo necesario
+     para que las letras doradas y claras se sigan leyendo encima. */
+  const COLOR_LIBRE = CONFIG.paquete === "Premium";
+  const esColor = c => COLOR_LIBRE && /^#[0-9a-f]{6}$/i.test(c);
+  function tonosDe(color) {
+    const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+    const luz = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const oscuro = n => rgb.map(v => v * n);
+    let n = 1;
+    while (n > 0.02 && luz(oscuro(n)) > 0.082) n -= 0.02; // contraste: dorado de los nombres 3.3, dorado claro 4.9, texto 6.6
+    const hex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+    return { hero: hex(oscuro(n)), fondo: hex(oscuro(n * 0.52)), pagina: hex(oscuro(n * 0.37)) };
+  }
+  /* color: el lugar en PALETAS o, en Premium, un tono propio como "#7a1a4c" */
+  function aplicarPaleta(color) {
+    const propio = esColor(color), i = propio ? -1 : Number(color);
+    if (!propio && !PALETAS[i]) return;
+    paletaActual = propio ? color.toLowerCase() : i;
+    Object.entries(propio ? tonosDe(color) : PALETAS[i].vars).forEach(([k, v]) => ESTILO.style.setProperty("--" + k, v));
     $$(".paleta .ops button").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    $$(".paleta .libre").forEach(l => { l.classList.toggle("elegido", propio); if (propio) $("input", l).value = paletaActual; });
     actualizarPedido();
   }
+  const nombreColor = () => PALETAS[paletaActual]?.nombre ?? `a mi gusto (${paletaActual})`;
 
   /* ---- Controles de muestra: precio, pedir y elegir color ---- */
   let actualizarPedido = () => {};
@@ -307,7 +341,7 @@
     actualizarPedido = () => {
       const propia = titulo() !== CONFIG.novios.join(" & ");
       pedir.href = enlaceWhatsApp(NEGOCIO.whatsapp,
-        `Hola, me interesa el paquete ${CONFIG.paquete} (${precio}) de invitaciones digitales${TIPO.pedido}, en color ${PALETAS[paletaActual].nombre}.` +
+        `Hola, me interesa el paquete ${CONFIG.paquete} (${precio}) de invitaciones digitales${TIPO.pedido}, en color ${nombreColor()}${DECOS.length ? ` y decoración ${DECOS[decoActual].nombre}` : ""}.` +
         (propia ? ` Es para ${titulo()}, el ${fechaLarga(cuando(), { day: "numeric", month: "long", year: "numeric" })}.` : ""));
     };
     const ops = crear("div", { className: "ops" }, ...PALETAS.map((p, i) => {
@@ -317,8 +351,20 @@
       b.addEventListener("click", () => aplicarPaleta(i));
       return b;
     }));
-    const panel = crear("div", { className: "paleta" }, crear("p", { textContent: "Elige los colores" }), ops, crear("small", { textContent: CONFIG.notaColores }));
-    const abrir = crear("button", { className: "paleta-btn", type: "button", ariaLabel: "Cambiar colores", ariaExpanded: "false" });
+    if (COLOR_LIBRE) {
+      const tono = crear("input", { type: "color", value: PALETAS[0].muestra[0] });
+      tono.addEventListener("input", () => aplicarPaleta(tono.value));
+      tono.addEventListener("click", () => aplicarPaleta(tono.value));
+      ops.append(crear("label", { className: "libre" }, tono, crear("i"), "A tu gusto"));
+    }
+    const decos = DECOS.length && crear("div", { className: "decos" }, ...DECOS.map((d, i) => {
+      const b = crear("button", { type: "button", textContent: d.nombre, ariaPressed: String(i === 0) });
+      b.addEventListener("click", () => { aplicarDecoracion(i); alternar(false); $(".hero").scrollIntoView(); }); // el panel taparía el dibujo
+      return b;
+    }));
+    const panel = crear("div", { className: "paleta" }, crear("p", { textContent: "Elige los colores" }), ops,
+      decos && crear("p", { textContent: "Elige la decoración" }), decos, crear("small", { textContent: CONFIG.notaColores }));
+    const abrir = crear("button", { className: "paleta-btn", type: "button", ariaLabel: decos ? "Cambiar colores y decoración" : "Cambiar colores", ariaExpanded: "false" });
     abrir.innerHTML = icono("colores");
     const alternar = si => { panel.classList.toggle("abierta", si); abrir.setAttribute("aria-expanded", si); };
     abrir.addEventListener("click", e => { e.stopPropagation(); alternar(!panel.classList.contains("abierta")); });
@@ -326,23 +372,29 @@
     document.addEventListener("keydown", e => { if (e.key === "Escape") alternar(false); });
     $(".inv").before(crear("div", { className: "banner" }, volver, pedir), abrir, panel);
 
-    /* La portada manda nombres, fecha y color; aquí se validan y se pintan */
-    const personalizar = ({ n1, n2, fecha, color }) => {
+    /* La portada manda nombres, fecha, color y decoración; aquí se validan y se pintan */
+    const personalizar = ({ n1, n2, fecha, color, deco }) => {
       // Solo la boda lleva dos nombres; en los demás el segundo se ignora
       evento.novios = CONFIG.novios.map((demo, i) => limpiarNombre([n1, n2][i]) || demo);
       const hora = CONFIG.fecha.slice(10);
       evento.fecha = /^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "") && !isNaN(new Date(fecha + hora)) ? fecha + hora : CONFIG.fecha;
       pintarEvento();
-      if (color != null && color !== "") aplicarPaleta(Number(color));
+      if (color != null && color !== "") aplicarPaleta(color);
+      if (deco != null && deco !== "" && Number(deco) !== decoActual) {
+        aplicarDecoracion(Number(deco));
+        // En la portada se enseña de una vez: se abre el sobre y se sube al inicio
+        if (VISTA) { $("[data-abrir]")?.click(); scrollTo({ top: 0, behavior: "instant" }); }
+      }
     };
     aplicarPaleta(0);
     personalizar(Object.fromEntries(params));
     if (VISTA && window.parent !== window) {
       addEventListener("message", e => { if (e.source === window.parent && e.data?.tipo === "personalizar") personalizar(e.data); });
-      window.parent.postMessage({ tipo: "lista", paletas: PALETAS.map(({ nombre, muestra }) => ({ nombre, muestra })) }, "*");
+      window.parent.postMessage({ tipo: "lista", paletas: PALETAS.map(({ nombre, muestra }) => ({ nombre, muestra })), decoraciones: DECOS.map(d => d.nombre), colorLibre: COLOR_LIBRE }, "*");
     }
   } else {
     aplicarPaleta(CONFIG.paleta ?? 0);
+    aplicarDecoracion(CONFIG.decoracion ?? 0);
     pintarEvento();
   }
 

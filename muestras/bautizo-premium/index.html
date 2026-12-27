@@ -250,8 +250,10 @@ const CONFIG = {
   // Pase con nombre: el enlace de cada invitado lleva ?inv=Nombre&pases=4
   invitadoDemo: "Familia Pérez",
   pasesDemo: 4,
-  // Color con el que se entrega: 0 es el primero de la lista de abajo
-  paleta: 0
+  // Color: 0 es el primero de la lista de abajo. También acepta un tono propio, por ejemplo "#7a1a4c"
+  paleta: 0,
+  // Decoración: 0 es la primera de su evento en comun/decoraciones.js
+  decoracion: 0
 };
 const PALETAS = [
   { nombre: "Azul", muestra: ["#2b5a7a", "#e8c872"], vars: { pagina: "#0b1d2b", fondo: "#10293b", hero: "#2b5a7a" } },
@@ -264,6 +266,7 @@ const PALETAS = [
 <script src="../../comun/negocio.js"></script>
 <script src="../../comun/qrcode.js"></script>
 <script src="../../comun/adornos.js"></script>
+<script src="../../comun/decoraciones.js"></script>
 <script src="../../comun/invitacion.js"></script>
 </body>
 </html>

@@ -224,5 +224,6 @@ const ADORNOS = (() => {
     posada: [pinata, ponche, brindis, parroquia, cena, farol]
   };
 
-  return { icono, composiciones, escenas };
+  // Las piezas las usa también decoraciones.js
+  return { icono, composiciones, escenas, piezas: { flor, hoja, rama, estrella, concha, gajos, gota, nube, globo, svg, FIESTA } };
 })();

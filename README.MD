@@ -44,10 +44,11 @@ Los textos se basan en la Ley Federal de Protección al Consumidor (artículos 7
 
 1. Copia la carpeta del evento y el paquete, por ejemplo `muestras/medio` (boda) o `muestras/xv-medio`, a `clientes/ana-y-marco` (si `clientes/` no existe, créala). Debe quedar directamente dentro de `clientes/` para que encuentre `comun/`.
 2. En su `index.html`, dentro de `CONFIG`:
-   - `muestra: false` quita el precio, el botón de pedir y el selector de colores.
+   - `muestra: false` quita el precio, el botón de pedir y el selector de colores y decoración.
    - Cambia nombres, fecha, lugares, mapa e itinerario.
    - `whatsappConfirmaciones` lleva el número **del cliente**: 52 y 10 dígitos, sin espacios.
-   - `paleta` es el color elegido: 0 es el primero de `PALETAS`.
+   - `paleta` es el color elegido: 0 es el primero de `PALETAS`. En Premium, si pidió "a mi gusto (#1f8a8a)", escribe ese código entre comillas: `paleta: "#1f8a8a"`.
+   - `decoracion` es la decoración elegida (Medio y Premium): 0 es la primera de su evento. La lista está abajo, en "Decoraciones".
    - Pon las fotos en `fotos/` y la canción en la misma carpeta, y escribe sus rutas en `fotos` y `musica`.
 3. Arriba, en `<head>`, cambia el título y las líneas `description` y `og:`. Es lo que se ve al mandar el enlace por WhatsApp.
 4. En la galería, cambia el texto que empieza con "Aquí van" (paquete Medio).
@@ -65,7 +66,8 @@ Los textos se basan en la Ley Federal de Protección al Consumidor (artículos 7
 | `duracionHoras` | Todos | Cuánto dura el evento al agregarlo al calendario |
 | `ceremonia`, `recepcion` | Todos | Hora y lugar, como se leen en la invitación |
 | `mapa` | Todos | Enlace de Google Maps del botón de ubicación |
-| `paleta` | Todos | Posición del color en `PALETAS`, empezando en 0 |
+| `paleta` | Todos | Posición del color en `PALETAS`, empezando en 0. En Premium también acepta un tono propio, como `"#1f8a8a"` |
+| `decoracion` | Medio y Premium | Posición de la decoración, empezando en 0 |
 | `diasParaConfirmar` | Medio, Premium | Días antes del evento para la fecha límite de confirmación |
 | `whatsappConfirmaciones` | Medio, Premium | Número que recibe las confirmaciones |
 | `musica` | Medio, Premium | Ruta del mp3. Vacío: suena una melodía de demostración |
@@ -109,9 +111,9 @@ Las invitaciones ya entregadas también usan esos archivos. Después de un cambi
 
 ## Cómo se conecta la portada
 
-El celular de la portada carga la muestra real en un `iframe` con `?vista=1`. La portada le manda nombres, fecha y color, y la muestra le responde con sus colores disponibles. Por eso un color nuevo en `PALETAS` aparece solo en la portada.
+El celular de la portada carga la muestra real en un `iframe` con `?vista=1`. La portada le manda nombres, fecha, color y decoración, y la muestra le responde con lo que tiene disponible. Por eso un color nuevo en `PALETAS` o una decoración nueva aparecen solos en la portada.
 
-Las muestras también aceptan esos datos en el enlace: `?n1=Ana&n2=Luis&fecha=2027-11-20&color=1`. Fuera de las bodas solo se usa `n1`. Las invitaciones con `muestra: false` los ignoran.
+Las muestras también aceptan esos datos en el enlace: `?n1=Ana&n2=Luis&fecha=2027-11-20&color=1&deco=2`. Fuera de las bodas solo se usa `n1`. Las invitaciones con `muestra: false` los ignoran.
 
 ### Enlaces para redes
 
@@ -128,6 +130,24 @@ La portada abre en el evento que diga el enlace. Úsalos en la publicación de c
 | Posada | `https://invitaciones-digitales-mx.pages.dev/?evento=posada` |
 
 Los textos, los datos de ejemplo y la carpeta de muestras de cada evento están en `sitio/portada.js`, en `EVENTOS`. Ahí mismo, `recomendado` dice qué paquete lleva la etiqueta "Recomendado" en cada evento. Los textos que usa la invitación están en `comun/invitacion.js`, en `TIPOS`.
+
+## Decoraciones
+
+Están en `comun/decoraciones.js`. El número es el que va en `decoracion`:
+
+| Evento | Medio (0 a 3) | Premium (0 a 5) |
+| --- | --- | --- |
+| Boda | Flores, Follaje, Corazones, Luces y velas | Olivo, Flores, Anillos, Palomas, Corazones, Luces |
+| XV años | Flores, Mariposas, Coronas, Estrellas | Olivo, Corona, Mariposas, Flores, Joyas, Estrellas |
+| Cumpleaños | Globos, Pastel, Regalos, Dulces | Banderines, Globos, Pastel, Regalos, Estrellas, Brindis |
+| Bautizo | Flores, Palomas, Espigas, Conchas | Olivo, Concha, Palomas, Espigas, Cirio, Flores |
+| Baby shower | Luna, Osito, Arcoíris, Globos | Banderines, Osito, Carriola, Luna, Globos, Huellitas |
+| Graduación | Confeti, Birretes, Laureles, Diplomas | Olivo, Birrete, Laurel, Diploma, Estrellas, Brindis |
+| Posada | Nochebuenas, Piñata, Faroles, Papel picado | Olivo, Piñata, Nochebuenas, Faroles, Estrella, Campanas |
+
+Si agregas o quitas alguna, actualiza también cuántas hay en la fila "Decoraciones" de `sitio/portada.js`. Agrega las nuevas al final de su lista: si cambias el orden, cambian las invitaciones ya entregadas.
+
+En Premium, un tono muy claro se oscurece solo para que las letras doradas se lean.
 
 ## La página publicada
 
