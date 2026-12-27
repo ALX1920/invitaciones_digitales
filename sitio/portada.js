@@ -23,6 +23,38 @@
         quien: "Nombre de la quinceañera", fecha: "Fecha de la fiesta", boleto: "XV años de", cierre: "¿Ya hay fecha? Platíquennos de sus XV"
       }
     },
+    cumple: {
+      carpeta: "cumple-", demo: ["Sofía"], fecha: "2027-08-14", pedido: " para cumpleaños", dia: "La fiesta", hablar: "un cumpleaños", regalos: "Mesa de regalos",
+      textos: {
+        titulo: "Vean la invitación de su cumpleaños antes de pedirla",
+        ayuda: "Escriban el nombre de quien cumple años y la fecha. El celular les muestra lo que van a abrir sus invitados.",
+        quien: "Quién cumple años", fecha: "Fecha de la fiesta", boleto: "Cumpleaños de", cierre: "¿Ya hay fecha? Platíquennos de su fiesta"
+      }
+    },
+    bautizo: {
+      carpeta: "bautizo-", demo: ["Mateo"], fecha: "2027-04-17", pedido: " para bautizo", dia: "El bautizo", hablar: "un bautizo", regalos: "Mesa de regalos",
+      textos: {
+        titulo: "Vean la invitación de su bautizo antes de pedirla",
+        ayuda: "Escriban el nombre de quien se bautiza y la fecha. El celular les muestra lo que van a abrir sus invitados.",
+        quien: "Quién se bautiza", fecha: "Fecha del bautizo", boleto: "Bautizo de", cierre: "¿Ya hay fecha? Platíquennos del bautizo"
+      }
+    },
+    baby: {
+      carpeta: "baby-", demo: ["Emma"], fecha: "2027-07-24", pedido: " para baby shower", dia: "El baby shower", hablar: "un baby shower", regalos: "Mesa de regalos",
+      textos: {
+        titulo: "Vean la invitación de su baby shower antes de pedirla",
+        ayuda: "Escriban el nombre del bebé o de la mamá y la fecha. El celular les muestra lo que van a abrir sus invitados.",
+        quien: "Nombre del bebé o de la mamá", fecha: "Fecha del baby shower", boleto: "Baby shower de", cierre: "¿Ya hay fecha? Platíquennos de su baby shower"
+      }
+    },
+    graduacion: {
+      carpeta: "graduacion-", demo: ["Daniela"], fecha: "2027-07-03", pedido: " para graduación", dia: "La graduación", hablar: "una graduación", regalos: "Mesa de regalos",
+      textos: {
+        titulo: "Vean la invitación de su graduación antes de pedirla",
+        ayuda: "Escriban quién se gradúa y la fecha. El celular les muestra lo que van a abrir sus invitados.",
+        quien: "Quién se gradúa", fecha: "Fecha de la graduación", boleto: "Graduación de", cierre: "¿Ya hay fecha? Platíquennos de su graduación"
+      }
+    },
     posada: {
       carpeta: "posada-", demo: ["la familia Ramírez"], fecha: "2027-12-18", pedido: " para posada", dia: "La posada", hablar: "una posada", regalos: "Intercambio de regalos",
       textos: {
@@ -98,7 +130,7 @@
     actualizar();
     cargarMuestra();
   }
-  /* ---- Boda, XV años o posada ---- */
+  /* ---- Qué se celebra ---- */
   function elegirEvento(cual) {
     estado.evento = cual;
     $(`[name=evento][value="${cual}"]`).checked = true;

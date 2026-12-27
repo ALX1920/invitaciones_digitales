@@ -1,17 +1,44 @@
 # Invitaciones digitales
 
-Portada de venta y nueve muestras de invitación: boda, XV años y posada, cada una en Básico, Medio y Premium. Es HTML, CSS y JavaScript sin instalación: se sube la carpeta completa a cualquier hosting.
+Portada de venta y 21 muestras de invitación: boda, XV años, cumpleaños, bautizo, baby shower, graduación y posada, cada una en Básico, Medio y Premium. Es HTML, CSS y JavaScript sin instalación: se sube la carpeta completa a cualquier hosting.
 
 | Carpeta | Qué hay |
 | --- | --- |
-| `index.html` y `sitio/` | La portada: elección de boda, XV años o posada, vista previa con los nombres del cliente, comparativa y pedido por WhatsApp |
-| `muestras/` | `basico`, `medio` y `premium` son de boda. Las demás llevan el evento delante: `xv-medio`, `posada-premium`. Cada una tiene su diseño y su `CONFIG` |
+| `index.html` y `sitio/` | La portada: elección del evento, vista previa con los nombres del cliente, comparativa y pedido por WhatsApp |
+| `terminos.html`, `privacidad.html` | Términos y condiciones y aviso de privacidad. Sus estilos están en `sitio/legal.css` |
+| `404.html` | Lo que se ve si el enlace no existe |
+| `muestras/` | `basico`, `medio` y `premium` son de boda. Las demás llevan el evento delante (`xv-`, `cumple-`, `bautizo-`, `baby-`, `graduacion-` o `posada-`), por ejemplo `xv-medio`. Cada una tiene su diseño y su `CONFIG` |
 | `comun/` | Lo que comparten todas: motor, estilos base, flores e iconos, QR |
-| `clientes/` | Una carpeta por cada invitación vendida |
+| `clientes/` | Una carpeta por cada invitación vendida. **No se sube a GitHub** (ver "Datos de los clientes") |
 
 ## Cambiar precios o teléfono
 
 Solo en `comun/negocio.js`. La portada y las muestras lo leen de ahí. La tabla de lo que incluye cada paquete está en `sitio/portada.js`, en `filas`.
+
+## Páginas legales
+
+Antes de recibir pedidos, llena en `comun/negocio.js`:
+
+- `responsable`: tu nombre completo o razón social.
+- `domicilio`: la ley pide que el cliente lo conozca antes de contratar. Mientras esté vacío, no aparece en la página.
+- `correo`: opcional.
+
+Son datos públicos: los verá cualquiera que abra la página.
+
+Las reglas de venta están escritas en varios lugares. Si cambias una, cámbiala en todos:
+
+| Regla | Dónde está |
+| --- | --- |
+| Pago 50% y 50%, y cancelaciones | `terminos.html` (resumen, puntos 3 y 5) y preguntas de `index.html` |
+| 5 días hábiles y 2 rondas de cambios | `terminos.html` (resumen y punto 4) y preguntas de `index.html` |
+| 3 meses en línea después del evento | `terminos.html` (resumen y punto 7) y `privacidad.html` (punto 6) |
+| El precio publicado es el total a pagar | `terminos.html` (punto 3) y debajo de la tabla de `index.html` |
+
+Al cambiarlas, actualiza también la fecha de arriba de la página. Si agregas estadísticas, anuncios o un formulario que guarde datos, el aviso de privacidad debe decirlo.
+
+A los 3 meses de cada evento, borra la carpeta del cliente de `clientes/`, de tus respaldos y del sitio publicado: es lo que promete el aviso.
+
+Los textos se basan en la Ley Federal de Protección al Consumidor (artículos 7 Bis, 56, 76 Bis, 90, 92 Bis y 92 Ter) y en la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (artículos 15, 16, 28 y 31), consultadas en diciembre de 2026. No los ha revisado un abogado.
 
 ## Hacer la invitación de un cliente
 
@@ -24,7 +51,7 @@ Solo en `comun/negocio.js`. La portada y las muestras lo leen de ahí. La tabla 
    - Pon las fotos en `fotos/` y la canción en la misma carpeta, y escribe sus rutas en `fotos` y `musica`.
 3. Arriba, en `<head>`, cambia el título y las líneas `description` y `og:`. Es lo que se ve al mandar el enlace por WhatsApp.
 4. En la galería, cambia el texto que empieza con "Aquí van" (paquete Medio).
-5. En XV años y posadas, revisa también los textos escritos en el HTML: por ejemplo, el código de vestimenta o "te invita a su", que en plural es "te invitan a su".
+5. Fuera de las bodas, revisa también los textos escritos en el HTML: el código de vestimenta, "Mi cumpleaños" si quieren poner la edad ("Mis 30"), o "te invita a su" en las posadas, que en plural es "te invitan a su".
 
 ### Datos de `CONFIG`
 
@@ -32,8 +59,8 @@ Solo en `comun/negocio.js`. La portada y las muestras lo leen de ahí. La tabla 
 | --- | --- | --- |
 | `muestra` | Todos | `true` solo en las muestras, `false` en la de un cliente |
 | `paquete`, `notaColores` | Todos | Textos de la barra y del selector de colores de la muestra |
-| `evento` | Todos | `boda`, `xv` o `posada`. Cambia los textos del calendario, de compartir y de las confirmaciones, y las ilustraciones de la galería. Si falta, es boda |
-| `novios` | Todos | De quién es el evento. Boda: `["Ana", "Marco"]`. XV años: `["Valentina"]`. Posada: quién invita, `["la familia Ramírez"]`. El tamaño de letra se ajusta solo |
+| `evento` | Todos | `boda`, `xv`, `cumple`, `bautizo`, `baby`, `graduacion` o `posada`. Cambia los textos del calendario, de compartir y de las confirmaciones, y las ilustraciones de la galería. Si falta, es boda |
+| `novios` | Todos | De quién es el evento. Boda: `["Ana", "Marco"]`. Posada: quién invita, `["la familia Ramírez"]`. Los demás llevan un nombre: `["Valentina"]`. El tamaño de letra se ajusta solo, y un nombre muy largo pasa a dos renglones |
 | `fecha` | Todos | Día y hora de inicio, por ejemplo `2027-06-12T17:00:00-06:00` |
 | `duracionHoras` | Todos | Cuánto dura el evento al agregarlo al calendario |
 | `ceremonia`, `recepcion` | Todos | Hora y lugar, como se leen en la invitación |
@@ -59,15 +86,32 @@ https://tu-dominio/clientes/ana-y-marco/?inv=Familia%20Pérez&pases=4
 
 El nombre y los pases viajan en el enlace, así que alguien podría editarlos. Para la entrada, compara el QR contra la lista de invitados.
 
+## Datos de los clientes
+
+Las invitaciones llevan nombres, domicilios y teléfonos. Mientras el repositorio sea público, cualquiera puede leer lo que haya en él, incluidas las versiones viejas. Por eso `clientes/` está en `.gitignore`: git la ignora y no se sube.
+
+Para publicar esas invitaciones hay dos caminos:
+
+1. **Repositorio privado.** Se cambia en GitHub, en Settings → General → Danger Zone → Change visibility. Cloudflare Pages también publica repositorios privados. Ya privado, quita `clientes/` de `.gitignore` y las invitaciones se publican solas.
+2. **Sin pasar por GitHub.** Crea en Cloudflare un segundo proyecto de subida directa (arrastrar carpeta), solo para clientes. Junta lo necesario en una carpeta y arrástrala completa cada vez, porque cada subida reemplaza a la anterior:
+
+```
+mkdir -p ~/Desktop/para-subir && cp -R comun clientes ~/Desktop/para-subir/
+```
+
+Con el segundo camino no hay copia en GitHub: guarda un respaldo de `clientes/`.
+
+La invitación publicada la puede abrir quien tenga el enlace. Pon solo los datos que los invitados necesitan.
+
 ## Antes de tocar `comun/`
 
-Las invitaciones ya entregadas también usan esos archivos. Después de un cambio ahí, abre las nueve muestras y alguna invitación de `clientes/` para revisar que sigan bien.
+Las invitaciones ya entregadas también usan esos archivos. Después de un cambio ahí, abre las muestras de cada evento y alguna invitación de `clientes/` para revisar que sigan bien.
 
 ## Cómo se conecta la portada
 
 El celular de la portada carga la muestra real en un `iframe` con `?vista=1`. La portada le manda nombres, fecha y color, y la muestra le responde con sus colores disponibles. Por eso un color nuevo en `PALETAS` aparece solo en la portada.
 
-Las muestras también aceptan esos datos en el enlace: `?n1=Ana&n2=Luis&fecha=2027-11-20&color=1`. En XV años y posadas solo se usa `n1`. Las invitaciones con `muestra: false` los ignoran.
+Las muestras también aceptan esos datos en el enlace: `?n1=Ana&n2=Luis&fecha=2027-11-20&color=1`. Fuera de las bodas solo se usa `n1`. Las invitaciones con `muestra: false` los ignoran.
 
 ### Enlaces para redes
 
@@ -77,6 +121,10 @@ La portada abre en el evento que diga el enlace. Úsalos en la publicación de c
 | --- | --- |
 | Boda | `https://tu-dominio/?evento=boda` |
 | XV años | `https://tu-dominio/?evento=xv` |
+| Cumpleaños | `https://tu-dominio/?evento=cumple` |
+| Bautizo | `https://tu-dominio/?evento=bautizo` |
+| Baby shower | `https://tu-dominio/?evento=baby` |
+| Graduación | `https://tu-dominio/?evento=graduacion` |
 | Posada | `https://tu-dominio/?evento=posada` |
 
 Los textos, los datos de ejemplo y la carpeta de muestras de cada evento están en `sitio/portada.js`, en `EVENTOS`. Los textos que usa la invitación están en `comun/invitacion.js`, en `TIPOS`.

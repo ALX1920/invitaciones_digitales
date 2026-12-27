@@ -22,9 +22,14 @@
   const TIPOS = {
     boda: { nombre: "Boda de", frase: "la boda de", archivo: "boda", momentos: ["Ceremonia", "Recepción"], pedido: "" },
     xv: { nombre: "XV años de", frase: "los XV años de", archivo: "xv", momentos: ["Misa", "Recepción"], pedido: " para XV años" },
+    cumple: { nombre: "Cumpleaños de", frase: "el cumpleaños de", archivo: "cumple", momentos: ["Llegada", "Comida y pastel"], pedido: " para cumpleaños" },
+    bautizo: { nombre: "Bautizo de", frase: "el bautizo de", archivo: "bautizo", momentos: ["Ceremonia", "Comida"], pedido: " para bautizo" },
+    baby: { nombre: "Baby shower de", frase: "el baby shower de", archivo: "baby-shower", momentos: ["Bienvenida", "Juegos y merienda"], pedido: " para baby shower" },
+    graduacion: { nombre: "Graduación de", frase: "la graduación de", archivo: "graduacion", momentos: ["Ceremonia", "Cena y baile"], pedido: " para graduación" },
     posada: { nombre: "Posada de", frase: "la posada de", archivo: "posada", momentos: ["Pedimos posada", "Piñata y cena"], pedido: " para posada" }
   };
   const CLAVE = TIPOS[CONFIG.evento] ? CONFIG.evento : "boda", TIPO = TIPOS[CLAVE];
+  const aFrase = `a ${TIPO.frase}`.replace(/^a el /, "al "); // "al cumpleaños de"
 
   const evento = { novios: [...CONFIG.novios], fecha: CONFIG.fecha };
   let paletaActual = 0;
@@ -68,13 +73,22 @@
     actualizarPedido();
   }
 
-  /* Achica la letra solo cuando un nombre largo no cabe */
+  /* Achica la letra solo cuando un nombre largo no cabe. Si tuviera que
+     quedar a menos de la mitad, el nombre pasa a dos renglones. */
   function ajustarNombres() {
     $$(".nombres").forEach(caja => {
-      caja.style.setProperty("--escala", 1);
-      const ancho = Math.max(...$$("span:not(.y)", caja).map(s => s.offsetWidth));
-      const cabe = caja.clientWidth * 0.98;
-      if (ancho > cabe && cabe > 0) caja.style.setProperty("--escala", Math.max(0.4, cabe / ancho).toFixed(3));
+      const escalar = n => caja.style.setProperty("--escala", n.toFixed(3));
+      const anchoMayor = () => Math.max(...$$("span:not(.y)", caja).map(s => s.offsetWidth));
+      caja.classList.remove("largo");
+      escalar(1);
+      const cabe = caja.clientWidth * 0.98, escala = cabe / anchoMayor();
+      if (escala >= 1 || cabe <= 0) return;
+      escalar(escala);
+      if (escala >= 0.5) return;
+      const dos = Math.min(0.7, escala * 1.7);
+      caja.classList.add("largo");
+      escalar(dos);
+      escalar(dos * Math.min(1, caja.clientWidth / anchoMayor())); // por si una sola palabra no cabe
     });
   }
   document.fonts?.ready.then(ajustarNombres);
@@ -130,7 +144,7 @@
   const estaPagina = location.href.split(/[?#]/)[0];
   $$("[data-qr-pagina]").forEach(el => crearQR(el, estaPagina, "#1d1418", "Código QR que abre esta invitación"));
   $$("[data-compartir]").forEach(b => b.addEventListener("click", async () => {
-    const texto = `Están invitados a ${TIPO.frase} ${titulo()}`;
+    const texto = `Están invitados ${aFrase} ${titulo()}`;
     if (navigator.share) { try { await navigator.share({ title: titulo(), text: texto, url: estaPagina }); } catch { /* la persona canceló */ } }
     else window.open("https://wa.me/?text=" + encodeURIComponent(`${texto}: ${estaPagina}`), "_blank");
   }));
@@ -176,13 +190,14 @@
   /* ---- Confirmación de asistencia por WhatsApp ---- */
   $$("[data-rsvp]").forEach(form => {
     const personas = $("[data-personas]", form);
+    form.append(crear("p", { className: "form-nota", textContent: "Se abre tu WhatsApp con la respuesta escrita. Esta página no guarda tus datos." }));
     form.addEventListener("change", () => { if (personas) personas.hidden = form.elements.asiste.value === "no"; });
     form.addEventListener("submit", e => {
       e.preventDefault();
       const d = new FormData(form), nombre = d.get("nombre").trim(), n = Number(d.get("personas"));
       let texto = d.get("asiste") === "si"
-        ? `¡Hola! Soy ${nombre} y confirmo mi asistencia a ${TIPO.frase} ${titulo()}. ${n === 1 ? "Asistirá 1 persona." : `Seremos ${n} personas.`}`
-        : `¡Hola! Soy ${nombre}. Lamentablemente no podré asistir a ${TIPO.frase} ${titulo()}.`;
+        ? `¡Hola! Soy ${nombre} y confirmo mi asistencia ${aFrase} ${titulo()}. ${n === 1 ? "Asistirá 1 persona." : `Seremos ${n} personas.`}`
+        : `¡Hola! Soy ${nombre}. Lamentablemente no podré asistir ${aFrase} ${titulo()}.`;
       if (d.get("mensaje").trim()) texto += `\nMensaje: ${d.get("mensaje").trim()}`;
       const url = enlaceWhatsApp(CONFIG.whatsappConfirmaciones, texto);
       if (!window.open(url, "_blank")) location.href = url; // algunos navegadores bloquean la pestaña nueva
@@ -313,7 +328,7 @@
 
     /* La portada manda nombres, fecha y color; aquí se validan y se pintan */
     const personalizar = ({ n1, n2, fecha, color }) => {
-      // XV y posada llevan un solo nombre: el segundo se ignora
+      // Solo la boda lleva dos nombres; en los demás el segundo se ignora
       evento.novios = CONFIG.novios.map((demo, i) => limpiarNombre([n1, n2][i]) || demo);
       const hora = CONFIG.fecha.slice(10);
       evento.fecha = /^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "") && !isNaN(new Date(fecha + hora)) ? fecha + hora : CONFIG.fecha;

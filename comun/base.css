@@ -22,6 +22,7 @@ svg{display:block}
 /* Nombres: el script ajusta --escala para que un nombre largo siempre quepa */
 .nombres{width:100%;font-family:var(--letra-nombres);font-weight:400}
 .nombres span{display:block;width:fit-content;margin-inline:auto;white-space:nowrap;font-size:calc(var(--tam-nombre) * var(--escala,1))}
+.nombres.largo span:not(.y){white-space:normal;text-wrap:balance}
 .nombres .y{font-size:var(--tam-y,2rem)}
 
 .icono{width:1.25em;height:1.25em;flex:none}
@@ -84,6 +85,7 @@ svg{display:block}
 .form input:not([type=radio]),.form select,.form textarea{width:100%;min-height:48px;padding:11px 14px;border-radius:12px;border:1px solid var(--trazo);background:var(--campo);color:inherit}
 .form textarea{resize:vertical;min-height:84px}
 .form .btn{width:100%;margin-top:20px}
+.form-nota{margin-top:12px;font-size:.84rem;text-align:center;text-wrap:balance}
 .opciones{display:flex;gap:10px}
 .opciones label{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:8px;border:1px solid var(--trazo);border-radius:12px;background:var(--campo);cursor:pointer}
 .opciones label:has(:checked){border-color:var(--foco);box-shadow:inset 0 0 0 1px var(--foco)}

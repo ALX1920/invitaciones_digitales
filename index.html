@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Invitaciones digitales para bodas, XV años y posadas | Véanla con sus nombres</title>
-<meta name="description" content="Escriban sus nombres y vean su invitación digital de boda, XV años o posada antes de pedirla. Cuenta regresiva, mapa, galería, confirmación por WhatsApp y pases con nombre.">
+<title>Invitaciones digitales para bodas, XV años, cumpleaños y más | Véanla con sus nombres</title>
+<meta name="description" content="Escriban sus nombres y vean su invitación digital de boda, XV años, cumpleaños, bautizo, baby shower, graduación o posada antes de pedirla. Cuenta regresiva, mapa, galería, confirmación por WhatsApp y pases con nombre.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Vean su invitación de boda, XV años o posada antes de pedirla">
+<meta property="og:title" content="Vean su invitación antes de pedirla: bodas, XV años, cumpleaños y más">
 <meta property="og:description" content="Escriban sus nombres, elijan el color y mírenla en el celular.">
 <meta name="theme-color" content="#a30f50">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a30f50'/%3E%3Cpath d='M6 10h20v13H6zM6 10l10 8 10-8' fill='none' stroke='%23ffb937' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -43,9 +43,13 @@
   <div class="escenario" id="inicio">
     <div class="intro">
       <fieldset class="eventos"><legend class="oculto">¿Qué van a celebrar?</legend>
-        <div class="tres">
+        <div class="lista">
           <label><input type="radio" name="evento" value="boda" checked><span>Boda</span></label>
           <label><input type="radio" name="evento" value="xv"><span>XV años</span></label>
+          <label><input type="radio" name="evento" value="cumple"><span>Cumpleaños</span></label>
+          <label><input type="radio" name="evento" value="bautizo"><span>Bautizo</span></label>
+          <label><input type="radio" name="evento" value="baby"><span>Baby shower</span></label>
+          <label><input type="radio" name="evento" value="graduacion"><span>Graduación</span></label>
           <label><input type="radio" name="evento" value="posada"><span>Posada</span></label>
         </div>
       </fieldset>
@@ -75,6 +79,7 @@
         <a class="btn principal" data-pedir-esta target="_blank" rel="noopener">Pedir esta por WhatsApp</a>
         <a class="btn" data-completa target="_blank">Verla completa</a>
       </div>
+      <p class="aviso">Al pedir se abre WhatsApp. Usamos sus datos solo para atender su pedido: <a href="privacidad.html">aviso de privacidad</a>.</p>
     </div>
   </div>
 </header>
@@ -93,6 +98,7 @@
         <td><button class="btn" type="button" data-probar="Medio">Probar</button></td>
         <td><button class="btn" type="button" data-probar="Premium">Probar</button></td></tr></tfoot>
     </table>
+    <p class="nota-precio">Precios en pesos mexicanos. Es el total a pagar por invitación, sin mensualidades.</p>
   </section>
 
   <section class="pases">
@@ -129,6 +135,8 @@
       <details><summary>¿Cómo me llegan las confirmaciones?</summary><p>El invitado llena un formulario corto y se abre su WhatsApp con el mensaje escrito para el número que ustedes elijan. Está en los paquetes Medio y Premium.</p></details>
       <details><summary>¿Puedo usar otros colores?</summary><p>Sí. Los de la vista previa son ejemplos, en su invitación eligen los que quieran. En Premium, además, el diseño completo se hace a su gusto.</p></details>
       <details><summary>¿Puedo poner nuestra canción?</summary><p>Sí, en Medio y Premium. La música tiene su botón para prenderla o apagarla cuando el invitado quiera.</p></details>
+      <details><summary>¿Cómo se paga? ¿Y si cancelamos?</summary><p>La mitad para empezar y la mitad al aprobar la invitación. Si cancelan en los primeros 5 días hábiles les devolvemos todo. Los demás casos están en los <a href="terminos.html">términos y condiciones</a>.</p></details>
+      <details><summary>¿Cuánto tarda y cuántos cambios puedo pedir?</summary><p>La primera versión llega en 5 días hábiles desde que tenemos el primer pago y todos sus datos. Incluye 2 rondas de cambios.</p></details>
       <details><summary>¿Las muestras llevan fotos de verdad?</summary><p>Las muestras usan ilustraciones para apartar el lugar. En su invitación van sus fotos, y se pueden ampliar al tocarlas.</p></details>
     </div>
   </section>
@@ -139,7 +147,7 @@
   </section>
 </main>
 
-<footer>Hecho por <a href="https://alejandromtz.dev">alejandromtz.dev</a></footer>
+<footer><nav class="pie" aria-label="Información legal"><a href="terminos.html">Términos y condiciones</a><a href="privacidad.html">Aviso de privacidad</a></nav>Hecho por <a href="https://alejandromtz.dev">alejandromtz.dev</a></footer>
 
 <div class="fija"><span><b data-fija-paquete></b> <span data-fija-precio></span></span><a class="btn principal" data-pedir-esta target="_blank" rel="noopener">Pedir por WhatsApp</a></div>
 
